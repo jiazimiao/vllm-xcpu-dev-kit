@@ -26,7 +26,7 @@ def find_package_aoti_bits(package: str, header_name: str) -> tuple[Path, Path]:
     return header, so_files[0]
 
 
-def main() -> None:
+def get_aoti_env(environ) -> dict[str, str]:
     packages = (
         ("torch_xcpu", "aoti_torch_xcpu.h"),
         ("torch_mpi_ext", "aoti_torch_mpi_ext.h"),
@@ -44,13 +44,20 @@ def main() -> None:
         f"-Wl,-rpath,{so_file.parent} {so_file}" for so_file in so_files
     )
 
-    if os.environ.get("AOTI_EXTRA_CFLAGS"):
-        aoti_extra_cflags += f" {os.environ['AOTI_EXTRA_CFLAGS']}"
-    if os.environ.get("AOTI_EXTRA_LDFLAGS"):
-        aoti_extra_ldflags += f" {os.environ['AOTI_EXTRA_LDFLAGS']}"
+    if environ.get("AOTI_EXTRA_CFLAGS"):
+        aoti_extra_cflags += f" {environ['AOTI_EXTRA_CFLAGS']}"
+    if environ.get("AOTI_EXTRA_LDFLAGS"):
+        aoti_extra_ldflags += f" {environ['AOTI_EXTRA_LDFLAGS']}"
 
-    emit_export("AOTI_EXTRA_CFLAGS", aoti_extra_cflags)
-    emit_export("AOTI_EXTRA_LDFLAGS", aoti_extra_ldflags)
+    return {
+        "AOTI_EXTRA_CFLAGS": aoti_extra_cflags,
+        "AOTI_EXTRA_LDFLAGS": aoti_extra_ldflags,
+    }
+
+
+def main() -> None:
+    for name, value in get_aoti_env(os.environ).items():
+        emit_export(name, value)
 
 
 if __name__ == "__main__":
