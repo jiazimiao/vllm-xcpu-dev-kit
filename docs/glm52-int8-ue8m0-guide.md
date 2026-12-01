@@ -103,7 +103,7 @@ PY
 ### 3.1 新建 Int8 Preset（`DP16 TP4 EP64` 示例）
 
 基于基准 Preset 复制一份新文件，例如：
-`vllm_scripts/presets/mpi/moe/GLM-5.2-INT8_dp16_tp4_ep64_compile_fp8_kvcache_alltoallv_v5.sh`
+`mpi/moe/GLM-5.2-INT8_dp2_tp4_ep8_compile_fp8_kvcache_alltoallv_v5`，用 `--set USER_VLLM_DATA_PARALLEL_SIZE=16` 扩展到 DP16
 
 ```bash
 #!/bin/bash
@@ -117,7 +117,7 @@ export VLLM_USE_BREAKABLE_CUDAGRAPH=0
 export USER_VLLM_MAX_NUM_BATCHED_TOKENS="${USER_VLLM_MAX_NUM_BATCHED_TOKENS:-2048}"
 export VLLM_TEST_MAX_WAIT="${VLLM_TEST_MAX_WAIT:-2400}"
 export VLLM_EXECUTE_MODEL_TIMEOUT_SECONDS="${VLLM_EXECUTE_MODEL_TIMEOUT_SECONDS:-3600}"
-source "$SCRIPT_DIR/user_env_template.sh"
+source "$SCRIPT_DIR/user_env_template.py"
 
 unset VLLM_XCPU_QUARK_MXFP4_FORCE_W4A16
 export TORCH_XCPU_ENABLE_CHECK=0
@@ -157,10 +157,10 @@ cd vllm_scripts
 rm -rf vllm_cache torch_compile_cache_opt
 
 # 单请求端到端验证
-./run_vllm_test.sh -e presets/mpi/moe/GLM-5.2-INT8_dp16_tp4_ep64_compile_fp8_kvcache_alltoallv_v5.sh
+python3 run_vllm_test.py --preset mpi/moe/GLM-5.2-INT8_dp2_tp4_ep8_compile_fp8_kvcache_alltoallv_v5 --set USER_VLLM_DATA_PARALLEL_SIZE=16
 
 # 并发多请求验证
-./run_vllm_test.sh -e presets/mpi/moe/GLM-5.2-INT8_dp16_tp4_ep64_compile_fp8_kvcache_alltoallv_v5.sh --multi-test
+python3 run_vllm_test.py --preset mpi/moe/GLM-5.2-INT8_dp2_tp4_ep8_compile_fp8_kvcache_alltoallv_v5 --set USER_VLLM_DATA_PARALLEL_SIZE=16 --multi-test
 ```
 
 > 若先排查功能/精度问题，可临时在 Preset 中设置 `export USER_VLLM_EAGER_OR_NOT="--enforce-eager"` 走 Eager 模式验证，通过后再切回 `""` 走 Compile 模式。
@@ -259,7 +259,7 @@ cd vllm_scripts
 rm -rf vllm_cache torch_compile_cache_opt
 
 export USER_VLLM_KV_CACHE_DTYPE=int8   # 或显式写为 int8_ds_mla
-./run_vllm_test.sh -e presets/mpi/moe/GLM-5.2-INT8_dp16_tp4_ep64_compile_fp8_kvcache_alltoallv_v5.sh
+python3 run_vllm_test.py --preset mpi/moe/GLM-5.2-INT8_dp2_tp4_ep8_compile_fp8_kvcache_alltoallv_v5 --set USER_VLLM_DATA_PARALLEL_SIZE=16
 ```
 
 #### 方式 2：固化为独立 Preset
@@ -406,7 +406,7 @@ DSA Indexer 的最终作用是通过 `torch.topk(logits, 2048)` 为稀疏 MLA �
 - **`MXINT8 [1, 32]` `UE8M0`**（`1 B / 32`）：Scale 字节数为原版的 **$128\times$**（净增 `+3.101%`）。
 
 #### 2. `TP4 + EP32`（`DP8 × TP4 = 32 Ranks`）切分与复制明细
-按默认 `vllm_scripts/user_env_template.sh` 配置（78 层主干 `L0..77`，`VLLM_SHARED_EXPERT_DISABLE_TP=1` / SP-MoE 开启，且 `kv_b_proj` 与 `indexer.wk` 在加载期自动反量化为 BF16 并释放原量化权重及 Scale），单 Rank（1/32）的运行期常驻权重拆解如下：
+按默认 `vllm_scripts/user_env_template.py` 配置（78 层主干 `L0..77`，`VLLM_SHARED_EXPERT_DISABLE_TP=1` / SP-MoE 开启，且 `kv_b_proj` 与 `indexer.wk` 在加载期自动反量化为 BF16 并释放原量化权重及 Scale），单 Rank（1/32）的运行期常驻权重拆解如下：
 
 | 模块 | 并行切分方式<br>(`TP4 + EP32`) | 单 Rank 本地矩阵尺寸与层数 | 单 Rank<br>权重本体 | 单 Rank Scale<br>`FP8 [128,128]` | 单 Rank Scale<br>`INT8 [32,32]` | 单 Rank Scale<br>**`INT8 [16,16]`** | 单 Rank Scale<br>`MXINT8 [1,32]` |
 | --- | --- | --- | :---: | :---: | :---: | :---: | :---: |

@@ -34,15 +34,15 @@ cd vllm_scripts
 # 附加 --multi-test 启动参数
 
 # 最简测试
-./run_vllm_test.sh -e presets/serial/Qwen3-0.6B_dp1_tp1_eager.sh
+python3 run_vllm_test.py --preset serial/Qwen3-0.6B_dp1_tp1_eager
 # Compile 最简测试
-./run_vllm_test.sh -e presets/serial/Qwen3-0.6B_dp1_tp1_compile.sh
+python3 run_vllm_test.py --preset serial/Qwen3-0.6B_dp1_tp1_compile
 # Qwen3.5 最简测试
 vllm_scripts/presets/serial/Qwen3.5-0.8B_dp1_tp1_eager.sh
 # Qwen3.6 量化 + EP 测试
-./run_vllm_test.sh -e presets/mpi/moe/Qwen3.6-35B-A3B-FP8_dp2_tp2_ep_eager_alltoallv_v6.sh
+python3 run_vllm_test.py --preset mpi/moe/Qwen3.6-35B-A3B-FP8_dp2_tp2_ep_eager_alltoallv_v6
 # 预测解码
-./run_vllm_test.sh -e presets/serial/dflash/Qwen3.5-4B_dp1_tp1_eager_dflash_4.sh --multi-test
+python3 run_vllm_test.py --preset serial/dflash/Qwen3.5-4B_dp1_tp1_eager_dflash_4 --multi-test
 ```
 
 日志一般在 ./vllm_scripts/logs/runs

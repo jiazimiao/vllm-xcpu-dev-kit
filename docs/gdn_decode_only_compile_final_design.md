@@ -258,14 +258,14 @@ cd torch_xcpu
 
 ```bash
 cd vllm_scripts
-./run_vllm_test.sh -e presets/serial/Qwen3.5-0.8B_dp1_tp1_compile.sh
+python3 run_vllm_test.py --preset serial/Qwen3.5-0.8B_dp1_tp1_compile
 ```
 
 bench 后正确性检查：
 
 ```bash
 cd vllm_scripts
-./run_vllm_test.sh -e presets/serial/Qwen3.5-0.8B_dp1_tp1_compile.sh --bench
+python3 run_vllm_test.py --preset serial/Qwen3.5-0.8B_dp1_tp1_compile --bench
 ```
 
 compile 产物应满足：

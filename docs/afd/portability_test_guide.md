@@ -278,7 +278,7 @@ export VLLM_TEST_LOG_DIR="$OUT_DIR/e2e"
 
 # 替换成已在 P1–A2 验证通过的本平台参数；以下仅适用于 Open MPI。
 export VLLM_MPI_RUN_ARGS='--bind-to none --map-by slot'
-"$REPO/vllm_scripts/e2e/run_afd_crossnode_matrix.sh"
+python3 "$REPO/vllm_scripts/e2e/run_afd_crossnode_matrix.py"
 ```
 
 矩阵脚本默认带有 Open MPI/UCX TCP 参数，且默认 `UCX_TLS=tcp,self`；需要测试其他 transport 时显式设置实际配置。仅取消某一个 MCA 参数不一定恢复 MPI 默认配置。脚本 `set -e` 会在一个模型失败后停止，后续模型应记 NOT_TESTED；修复/隔离后可直接运行各自 preset，不能把剩余模型记作失败或通过。

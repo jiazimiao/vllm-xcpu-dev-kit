@@ -7,7 +7,7 @@
 
 相关文件：
 
-- `vllm_scripts/pd_launcher.sh`：P/D 拓扑与 `vllm-router` 启动器。
+- `vllm_scripts/pd.py`：P/D 拓扑与 `vllm-router` 启动器。
 - `vllm_scripts/launcher_common.sh`：通用服务管理、错误监控与进程组清理。
 - `vllm_scripts/RUNBOOK.md`：运行与调试入口说明。
 - `docs/qwen3.8-27b-dflash2-tp4-128rank-pd-deployment.md`：128 Rank NPU `Qwen3.8-27B + DFlash2 TP4` 生产部署推导。
@@ -46,7 +46,7 @@ decode  vLLM instance(s)         [kv_consumer]
 默认启用 `mooncake` backend + `vllm-router`：
 
 ```bash
-./run_vllm_test.sh --pd -e <preset.sh>
+python3 run_vllm_test.py --pd --preset <name>
 ```
 
 切换到 `mooncake_multi`（`MooncakeConnector` + `MooncakeStoreConnector`）：
@@ -55,7 +55,7 @@ decode  vLLM instance(s)         [kv_consumer]
 MOONCAKE_CONFIG_PATH=/path/to/mooncake_config.json \
 USER_VLLM_PD_KV_BACKEND=mooncake_multi \
 USER_VLLM_PD_MOONCAKE_PROTOCOL=rdma \
-./run_vllm_test.sh --pd -e <preset.sh>
+python3 run_vllm_test.py --pd --preset <name>
 ```
 
 相关可调环境变量：
@@ -100,30 +100,9 @@ USER_VLLM_PD_ROUTER_EXTRA_ARGS=                   # 额外透传给 vllm-router 
 
 ## 启动流程与目录布局
 
-`pd_launcher.sh` 中的 `pd_start()` 会创建如下运行目录：
+运行日志位于 `logs/runs/<run-id>/pd/`。每个角色目录包含服务日志，`router/router.log` 保存 router 日志。启动器将已解析的配置和独立端口传给各角色。用 `--pd --dry-run` 读取本次角色拓扑和启动参数。
 
-```text
-logs/pd/<run-id>/
-  prefill0.sh
-  decode0.sh
-  router.sh
-  proxy.sh -> router.sh   # 兼容软链
-  prefill0/
-    logs/
-  decode0/
-    logs/
-  router/
-    router.pid
-    router.log
-```
-
-`pd_write_role_preset()` 为每个实例生成 overlay preset：
-
-- 隔离端口：`USER_VLLM_PORT`、`USER_VLLM_DATA_PARALLEL_RPC_PORT`、`VLLM_MPI_COORD_PORT`、`VLLM_MPI_ENV_EXPORT_FILE`、`VLLM_MP_RPC_READY_PORT_BASE`。
-- 注入 `--kv-transfer-config` 与 `--no-disable-hybrid-kv-cache-manager`。
-- 为每个 Prefill 实例分配并导出独立 `VLLM_MOONCAKE_BOOTSTRAP_PORT`（默认 `18998 + index * 100`）。
-
-`pd_start_router()` 在所有 Prefill / Decode 实例通过 `/v1/models` 就绪检查后启动 `vllm-router`：
+router 命令示例。
 
 ```bash
 vllm-router \

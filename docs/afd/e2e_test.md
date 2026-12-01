@@ -37,12 +37,12 @@ AFD 为各模型/拓扑分别提供 `*_eager_v7.sh` 和 `*_compile_v7.sh`，文�
 
 ```bash
 # 对整个拓扑/精度矩阵选择 compile preset。
-./vllm_scripts/e2e/run_afd_crossnode_matrix.sh --mode compile
+python3 vllm_scripts/e2e/run_afd_crossnode_matrix.py --mode compile
 
 # 单独测试 BF16 A2/F2 compile；eager 则选择同名 eager 文件。
 cd vllm_scripts
-./run_vllm_test.sh \
-  -e presets/mpi/moe/Qwen3-30B-A3B_dp1_tp2_af_ep_compile_v7.sh \
+python3 run_vllm_test.py \
+  --preset mpi/moe/Qwen3-30B-A3B_dp1_tp2_af_ep_compile_v7 \
   --multi-test --multi-test-temperature 0 --test-timeout 300
 ```
 
@@ -110,7 +110,6 @@ AFD preset 还必须设置如下配置
 ```bash
 export USER_VLLM_EP_SIZE=2
 export USER_VLLM_MPI_SIZE=$((USER_VLLM_DATA_PARALLEL_SIZE * USER_VLLM_MPC_SIZE + USER_VLLM_EP_SIZE))
-export VLLM_MPI_WORKER_TEMPLATE="$PWD/vllm_scripts/serve/serve_afd_mp_rpc_all_mpi_template.sh"
 ```
 
 默认启动参数适用于当前 Open MPI + UCX TCP 环境。其他版本按本机支持情况设置 `VLLM_MPI_RUN_ARGS`、`UCX_TLS`；当前 launcher 使用 Open MPI 参数，其他 MPI 实现需先适配启动器。整体上不依赖特定 MPI 行为。
@@ -135,13 +134,13 @@ export VLLM_MPI_WORKER_TEMPLATE="$PWD/vllm_scripts/serve/serve_afd_mp_rpc_all_mp
 | 6 | A2/F2，DP1-TP2-EP2 | `Qwen3-30B-A3B-MXFP4A16_dp1_tp2_af_ep_eager_v7.sh` |
 
 ```bash
-./vllm_scripts/e2e/run_afd_crossnode_matrix.sh
+python3 vllm_scripts/e2e/run_afd_crossnode_matrix.py
 ```
 
 `run_afd_crossnode_matrix.sh` 的内容如下。
 
 注：
-1. 如果用户已经有良好配置的环境变量和 `user_env_template.sh`， 该脚本也可以不使用。直接按照原有流程启动模型即可。
+1. 如果用户已经有良好配置的环境变量和 `user_env_template.py`， 该脚本也可以不使用。直接按照原有流程启动模型即可。
 2. 在 x86 上，使用 OpenMPI + 跨节点 + MPI Win + RMA 会受到一些后端约束，因此才做了一些额外的 MPI 参数配置。使用 OpenMPI 5.x 或 MPICH 不需要额外配置后端或需要其他参数。
 
 ```bash
@@ -172,28 +171,28 @@ export VLLM_TEST_MAX_WAIT="${VLLM_TEST_MAX_WAIT:-2000}"
 
 # Real-weight topology coverage.
 env USER_VLLM_EP_SIZE=2 \
-  ./run_vllm_test.sh -e "presets/mpi/moe/Qwen3.6-35B-A3B_dp2_tp2_af_ep_${AFD_MODE}_v7.sh" \
+  python3 run_vllm_test.py --preset "mpi/moe/Qwen3.6-35B-A3B_dp2_tp2_af_ep_${AFD_MODE}_v7" \
     --multi-test --multi-test-temperature 0 --test-timeout 300 "$@"
 
 env USER_VLLM_EP_SIZE=4 \
-  ./run_vllm_test.sh -e "presets/mpi/moe/Qwen3-30B-A3B-FP8_dp1_tp1_af_ep4_${AFD_MODE}_v7.sh" \
+  python3 run_vllm_test.py --preset "mpi/moe/Qwen3-30B-A3B-FP8_dp1_tp1_af_ep4_${AFD_MODE}_v7" \
     --multi-test --multi-test-temperature 0 --test-timeout 300 "$@"
 
 env USER_VLLM_EP_SIZE=1 \
-  ./run_vllm_test.sh -e "presets/mpi/moe/Qwen3.6-35B-A3B_dp2_tp2_af_ep_${AFD_MODE}_v7.sh" \
+  python3 run_vllm_test.py --preset "mpi/moe/Qwen3.6-35B-A3B_dp2_tp2_af_ep_${AFD_MODE}_v7" \
     --multi-test --multi-test-temperature 0 --test-timeout 300 "$@"
 
 # Real-weight precision coverage on the baseline A2/F2 topology.
 env USER_VLLM_EP_SIZE=2 \
-  ./run_vllm_test.sh -e "presets/mpi/moe/Qwen3-30B-A3B_dp1_tp2_af_ep_${AFD_MODE}_v7.sh" \
+  python3 run_vllm_test.py --preset "mpi/moe/Qwen3-30B-A3B_dp1_tp2_af_ep_${AFD_MODE}_v7" \
     --multi-test --multi-test-temperature 0 --test-timeout 300 "$@"
 
 env USER_VLLM_EP_SIZE=2 \
-  ./run_vllm_test.sh -e "presets/mpi/moe/Qwen3-30B-A3B-FP8_dp1_tp2_af_ep_${AFD_MODE}_v7.sh" \
+  python3 run_vllm_test.py --preset "mpi/moe/Qwen3-30B-A3B-FP8_dp1_tp2_af_ep_${AFD_MODE}_v7" \
     --multi-test --multi-test-temperature 0 --test-timeout 300 "$@"
 
 env USER_VLLM_EP_SIZE=2 \
-  ./run_vllm_test.sh -e "presets/mpi/moe/Qwen3-30B-A3B-MXFP4A16_dp1_tp2_af_ep_${AFD_MODE}_v7.sh" \
+  python3 run_vllm_test.py --preset "mpi/moe/Qwen3-30B-A3B-MXFP4A16_dp1_tp2_af_ep_${AFD_MODE}_v7" \
     --multi-test --multi-test-temperature 0 --test-timeout 300 "$@"
 ```
 
@@ -210,14 +209,14 @@ env USER_VLLM_EP_SIZE=2 \
 矩阵使用 `temperature=0`、默认 `max_tokens=16`，默认关闭 thinking。16 tokens 用来快速确认生成链路，通常只能得到回答开头。需要观察更完整的回答时可运行：
 
 ```bash
-./vllm_scripts/e2e/run_afd_crossnode_matrix.sh --multi-test-max-tokens 128
+python3 vllm_scripts/e2e/run_afd_crossnode_matrix.py --multi-test-max-tokens 128
 ```
 
 默认服务启动等待上限为 2000 秒，engine ready timeout 为 1800 秒；服务就绪后，并发测试阶段的超时为 300 秒。加载慢与请求阶段超时应分开定位。
 
 脚本遇到失败会停止，后续 case 记为“未测试”。
 
-单独重测时，复制脚本中对应的 `env USER_VLLM_EP_SIZE=... ./run_vllm_test.sh ...` 命令即可。
+单独重测时，复制脚本中对应的 `env USER_VLLM_EP_SIZE=... python3 run_vllm_test.py ...` 命令即可。
 
 BF16 和 MXFP4A16 的 preset 分别为 `Qwen3-30B-A3B_dp1_tp2_af_ep_eager_v7.sh`、`Qwen3-30B-A3B-MXFP4A16_dp1_tp2_af_ep_eager_v7.sh`。
 
@@ -243,7 +242,7 @@ export VLLM_RUN_LOG_DIR="$PWD/logs/afd_manual_dp2_tp2_ep2"
 export VLLM_AF_RUN_ID="afd_manual_20260920_01"
 
 # 终端/作业步骤 1：API head，同时提供 MPI coordination 服务。
-bash ./serve/serve_head_only_template.sh -e "$PRESET"
+python3 serving.py head -e "$PRESET"
 ```
 
 先启动 head；它在等待 A ranks 连接 coordination 服务时保持前台运行。然后在分配到的计算资源中启动一个包含 `A + F` 个 task 的并行作业步骤：
@@ -256,7 +255,7 @@ export VLLM_AF_RUN_ID="afd_manual_20260920_01"
 
 # mpirun 环境下，DP2-TP2-EP2 共 6 ranks。
 mpirun --bind-to none --map-by slot -np 6 \
-  bash ./serve/serve_afd_mp_rpc_all_mpi_template.sh -e "$PRESET"
+  python3 serving.py mpmd -e "$PRESET"
 ```
 
 服务就绪后，在第三个终端执行请求测试：
@@ -264,7 +263,7 @@ mpirun --bind-to none --map-by slot -np 6 \
 ```bash
 cd /absolute/path/to/vllm-xcpu-dev-kit/vllm_scripts
 PRESET="$PWD/presets/mpi/moe/Qwen3.6-35B-A3B_dp2_tp2_af_ep_eager_v7.sh"
-bash ./serve_test/serve_test_template.sh -e "$PRESET"
+python3 serving.py request -e "$PRESET"
 ```
 
 与统一入口不同，这种方式不会自动选择并传播端口、监控所有子进程、归档日志或完成跨节点清理。不要直接使用 `--auto-port` 后再假设三个独立进程会得到相同的运行时 override；应在 preset 或所有作业步骤的公共环境中显式设置固定且不冲突的 API、DP RPC、MPI coordination 和 MP RPC ready 端口。
@@ -276,7 +275,7 @@ bash ./serve_test/serve_test_template.sh -e "$PRESET"
 ```bash
 # 提交脚本需先从 preset 或提交参数得到 USER_VLLM_MPI_SIZE=A+F。
 srun --ntasks "$USER_VLLM_MPI_SIZE" --export=ALL \
-  bash /absolute/path/to/vllm_scripts/serve/serve_afd_mp_rpc_all_mpi_template.sh \
+  python3 /absolute/path/to/vllm_scripts/serving.py mpmd \
   -e /absolute/path/to/vllm_scripts/presets/mpi/moe/<afd-preset>.sh
 ```
 

@@ -66,12 +66,12 @@ cd /shared/vllm-xcpu-dev-kit-0.24
 export LD_PRELOAD="/usr/lib/x86_64-linux-gnu/libtcmalloc_minimal.so.4:/shared/vllm-xcpu-dev-kit-0.24/.venv/lib/libiomp5.so"
 cd vllm_scripts
 VLLM_MPI_RUN_ARGS="--allow-run-as-root --hostfile hostfile.dp2_tp2_c4_c7 --bind-to none --map-by slot -x PATH -x VIRTUAL_ENV -x LD_PRELOAD" \
-./run_vllm_test.sh \
-  -e presets/mpi/dense/Qwen3-0.6B_dp2_tp2_eager.sh \
+python3 run_vllm_test.py \
+  --preset mpi/dense/Qwen3-0.6B_dp2_tp2_eager \
   --launcher mpi
 ```
 
-`run_vllm_test.sh` 会执行：
+`run_vllm_test.py` 会执行：
 
 ```text
 1. 在当前节点启动 API/head server
@@ -87,8 +87,8 @@ VLLM_MPI_RUN_ARGS="--allow-run-as-root --hostfile hostfile.dp2_tp2_c4_c7 --bind-
 
 ```bash
 VLLM_MPI_RUN_ARGS="--allow-run-as-root --hostfile hostfile.dp2_tp2_c4_c7 --bind-to none --map-by slot -x PATH -x VIRTUAL_ENV -x LD_PRELOAD" \
-./run_vllm_test.sh \
-  -e presets/mpi/dense/Qwen3-0.6B_dp2_tp2_eager.sh \
+python3 run_vllm_test.py \
+  --preset mpi/dense/Qwen3-0.6B_dp2_tp2_eager \
   --launcher mpi \
   --no-test
 ```
@@ -97,8 +97,8 @@ VLLM_MPI_RUN_ARGS="--allow-run-as-root --hostfile hostfile.dp2_tp2_c4_c7 --bind-
 
 ```bash
 cd /shared/vllm-xcpu-dev-kit-0.24/vllm_scripts
-./serve_test/serve_test_template.sh \
-  -e presets/mpi/dense/Qwen3-0.6B_dp2_tp2_eager.sh
+python3 serving.py request \
+  --preset mpi/dense/Qwen3-0.6B_dp2_tp2_eager
 ```
 
 ## 关键配置
@@ -122,7 +122,7 @@ VLLM_DP_MASTER_WORKER_IP         = rank 0 IP，即 DP rank 0 worker0 地址
 ExecutorIP                       = 当前 DP 组第一个 rank 的 IP
 ```
 
-因此新版流程不需要手动修改 `serve_mp_rpc_all_mpi_template.sh` 中的
+因此新版流程不需要手动修改 `serving.py rank` 中的
 `ExecutorIP`。
 
 ## 手工拆分验证
@@ -133,8 +133,8 @@ ExecutorIP                       = 当前 DP 组第一个 rank 的 IP
 
 ```bash
 cd /shared/vllm-xcpu-dev-kit-0.24/vllm_scripts
-./serve/serve_head_only_template.sh \
-  -e presets/mpi/dense/Qwen3-0.6B_dp2_tp2_eager.sh
+python3 serving.py head \
+  --preset mpi/dense/Qwen3-0.6B_dp2_tp2_eager
 ```
 
 终端 2，`wzk-vllm-xcpu-03-c3`：
@@ -143,16 +143,16 @@ cd /shared/vllm-xcpu-dev-kit-0.24/vllm_scripts
 cd /shared/vllm-xcpu-dev-kit-0.24/vllm_scripts
 mpirun --allow-run-as-root --hostfile hostfile.dp2_tp2_c4_c7 --bind-to none --map-by slot \
   -x PATH -x VIRTUAL_ENV -x LD_PRELOAD -np 4 \
-  bash ./serve/serve_mp_rpc_all_mpi_template.sh \
-  -e presets/mpi/dense/Qwen3-0.6B_dp2_tp2_eager.sh
+  python3 serving.py rank \
+  --preset mpi/dense/Qwen3-0.6B_dp2_tp2_eager
 ```
 
 终端 3，`wzk-vllm-xcpu-03-c3`：
 
 ```bash
 cd /shared/vllm-xcpu-dev-kit-0.24/vllm_scripts
-./serve_test/serve_test_template.sh \
-  -e presets/mpi/dense/Qwen3-0.6B_dp2_tp2_eager.sh
+python3 serving.py request \
+  --preset mpi/dense/Qwen3-0.6B_dp2_tp2_eager
 ```
 
 ## 验收点
@@ -192,9 +192,9 @@ ExecutorIPs = {0: c4 IP, 2: c6 IP}
 也可以直接检查生成的临时环境：
 
 ```bash
-sed -n '1,80p' logs/tmp/vllm_mpi_env_server.sh
-sed -n '1,80p' logs/tmp/vllm_mpi_env_rank_0.sh
-sed -n '1,80p' logs/tmp/vllm_mpi_env_rank_2.sh
+find logs/runs -name vllm_mpi_env_server.json
+find logs/runs -name vllm_mpi_env_rank_0.json
+find logs/runs -name vllm_mpi_env_rank_2.json
 ```
 
 ## 2026-07-07 实测记录
@@ -230,7 +230,7 @@ cd /shared/vllm-xcpu-dev-kit-0.24
 export LD_PRELOAD="/usr/lib/x86_64-linux-gnu/libtcmalloc_minimal.so.4:/shared/vllm-xcpu-dev-kit-0.24/.venv/lib/libiomp5.so"
 cd vllm_scripts
 VLLM_MPI_RUN_ARGS="--allow-run-as-root --hostfile logs/tmp/hostfile.dp2_tp2_c4_c7 --bind-to none --map-by slot -x PATH -x VIRTUAL_ENV -x LD_PRELOAD" \
-./run_vllm_test.sh -e logs/tmp/Qwen3-0.6B_dp2_tp2_eager_c3_head.sh --launcher mpi
+python3 run_vllm_test.py -e logs/tmp/Qwen3-0.6B_dp2_tp2_eager_c3_head.sh --launcher mpi
 ```
 
 成功归档：
@@ -255,7 +255,7 @@ system_fingerprint="vllm-...-tp2-dp2-..."
 
 ```bash
 VLLM_MPI_RUN_ARGS="--allow-run-as-root --hostfile logs/tmp/hostfile.dp2_tp2_c4_c7 --bind-to none --map-by slot -x PATH -x VIRTUAL_ENV -x LD_PRELOAD" \
-./run_vllm_test.sh -e logs/tmp/Qwen3-0.6B_dp2_tp2_eager_c3_head.sh --launcher mpi --multi-test
+python3 run_vllm_test.py -e logs/tmp/Qwen3-0.6B_dp2_tp2_eager_c3_head.sh --launcher mpi --multi-test
 ```
 
 成功归档：
@@ -295,23 +295,23 @@ KeyError: 'chatcmpl-...'
 ```bash
 # Dense, DP2 TP2, eager, 单请求
 VLLM_MPI_RUN_ARGS="--allow-run-as-root --hostfile hostfile.dp2_tp2_c4_c7 --bind-to none --map-by slot -x PATH -x VIRTUAL_ENV -x LD_PRELOAD" \
-./run_vllm_test.sh -e presets/mpi/dense/Qwen3-0.6B_dp2_tp2_eager.sh --launcher mpi
+python3 run_vllm_test.py --preset mpi/dense/Qwen3-0.6B_dp2_tp2_eager --launcher mpi
 
 # Dense, DP2 TP2, compile, 单请求
 VLLM_MPI_RUN_ARGS="--allow-run-as-root --hostfile hostfile.dp2_tp2_c4_c7 --bind-to none --map-by slot -x PATH -x VIRTUAL_ENV -x LD_PRELOAD" \
-./run_vllm_test.sh -e presets/mpi/dense/Qwen3-0.6B_dp2_tp2_compile.sh --launcher mpi
+python3 run_vllm_test.py --preset mpi/dense/Qwen3-0.6B_dp2_tp2_compile --launcher mpi
 
 # Dense, DP2 TP2, eager, 并发请求
 VLLM_MPI_RUN_ARGS="--allow-run-as-root --hostfile hostfile.dp2_tp2_c4_c7 --bind-to none --map-by slot -x PATH -x VIRTUAL_ENV -x LD_PRELOAD" \
-./run_vllm_test.sh -e presets/mpi/dense/Qwen3-0.6B_dp2_tp2_eager.sh --launcher mpi --multi-test
+python3 run_vllm_test.py --preset mpi/dense/Qwen3-0.6B_dp2_tp2_eager --launcher mpi --multi-test
 ```
 
 MoE/EP 覆盖可以使用已有 preset，例如：
 
 ```bash
 VLLM_MPI_RUN_ARGS="--allow-run-as-root --hostfile hostfile.dp2_tp2_c4_c7 --bind-to none --map-by slot -x PATH -x VIRTUAL_ENV -x LD_PRELOAD" \
-./run_vllm_test.sh \
-  -e presets/mpi/moe/Qwen3-30B-A3B_dp2_tp2_ep_eager_alltoallv_v2.sh \
+python3 run_vllm_test.py \
+  --preset mpi/moe/Qwen3-30B-A3B_dp2_tp2_ep_eager_alltoallv_v2 \
   --launcher mpi
 ```
 
@@ -319,13 +319,8 @@ VLLM_MPI_RUN_ARGS="--allow-run-as-root --hostfile hostfile.dp2_tp2_c4_c7 --bind-
 
 ```bash
 mkdir -p logs/tmp
-cat > logs/tmp/Qwen3-0.6B_dp2_tp2_eager_gloo.sh <<'EOF'
-source /shared/vllm-xcpu-dev-kit-0.24/vllm_scripts/presets/mpi/dense/Qwen3-0.6B_dp2_tp2_eager.sh
-export VLLM_CPU_USE_MPI=0
-EOF
-
-VLLM_MPI_RUN_ARGS="--allow-run-as-root --hostfile hostfile.dp2_tp2_c4_c7 --bind-to none --map-by slot -x PATH -x VIRTUAL_ENV -x LD_PRELOAD" \
-./run_vllm_test.sh -e logs/tmp/Qwen3-0.6B_dp2_tp2_eager_gloo.sh --launcher mpi
+python3 run_vllm_test.py --preset mpi/dense/Qwen3-0.6B_dp2_tp2_eager --launcher mpi \
+  --set VLLM_CPU_USE_MPI=0
 ```
 
 此时 `mpirun` 仍只是进程启动器，worker 间通信走 gloo。
@@ -350,7 +345,7 @@ Open MPI 拒绝 root 运行时，在 `VLLM_MPI_RUN_ARGS` 中追加：
 ```bash
 RUN_VLLM_TEST_AUTO_PORT=1 \
 VLLM_MPI_RUN_ARGS="--allow-run-as-root --hostfile hostfile.dp2_tp2_c4_c7 --bind-to none --map-by slot -x PATH -x VIRTUAL_ENV -x LD_PRELOAD" \
-./run_vllm_test.sh -e presets/mpi/dense/Qwen3-0.6B_dp2_tp2_eager.sh --launcher mpi
+python3 run_vllm_test.py --preset mpi/dense/Qwen3-0.6B_dp2_tp2_eager --launcher mpi
 ```
 
 如果 head 启动后 worker 连接失败，优先检查：
@@ -360,6 +355,4 @@ grep -H "ERROR\\|Traceback\\|ConnectionRefused\\|Timeout" \
   logs/run_vllm_test.log logs/mpi_workers.log logs/vllm_*_log*.txt
 ```
 
-若 `logs/tmp/vllm_mpi_env_rank_*.sh` 中的 IP 不在预期网段，说明
-`VLLM_LOOPBACK_IP` 选择错误，需要在 preset 里按节点覆盖，或调整
-`user_env_template.sh` 的 IP 获取方式。
+若协调日志中的 rank IP 不在预期网段，请检查对应节点上 `hostname -I` 返回的第一个地址。

@@ -1,6 +1,6 @@
 # Isolated DP Test
 
-`run_isolate_dp_test.sh` starts one API/head server locally and starts one
+`run_isolate_dp_test.py` starts one API/head server locally and starts one
 headless DP engine per remote host over SSH.
 
 Current scope is DP isolation only. `TP=1, PP=1` is enforced by this wrapper.
@@ -9,8 +9,8 @@ For cross-node TP/PP through MP RPC workers, use `MP_RPC_MPI.md`.
 ## Default Smoke Test
 
 ```bash
-./run_isolate_dp_test.sh \
-  -e presets/isolate_dp/Qwen3-0.6B_dp2_tp1_eager.sh
+python3 run_isolate_dp_test.py \
+  --preset isolate_dp/Qwen3-0.6B_dp2_tp1_eager
 ```
 
 Default DP hosts are:
@@ -28,8 +28,8 @@ Use different hostnames:
 
 ```bash
 ISOLATE_DP_DP_HOSTS="node-a,node-b" \
-./run_isolate_dp_test.sh \
-  -e presets/isolate_dp/Qwen3-0.6B_dp2_tp1_eager.sh
+python3 run_isolate_dp_test.py \
+  --preset isolate_dp/Qwen3-0.6B_dp2_tp1_eager
 ```
 
 Use explicit IPs when the subnet or interface selection is ambiguous:
@@ -38,8 +38,8 @@ Use explicit IPs when the subnet or interface selection is ambiguous:
 ISOLATE_DP_API_IP=10.0.0.10 \
 ISOLATE_DP_DP_HOSTS="node-a,node-b" \
 ISOLATE_DP_DP_IPS="10.0.0.11,10.0.0.12" \
-./run_isolate_dp_test.sh \
-  -e presets/isolate_dp/Qwen3-0.6B_dp2_tp1_eager.sh
+python3 run_isolate_dp_test.py \
+  --preset isolate_dp/Qwen3-0.6B_dp2_tp1_eager
 ```
 
 Use a different shared checkout or venv layout:
@@ -47,15 +47,15 @@ Use a different shared checkout or venv layout:
 ```bash
 ISOLATE_DP_REMOTE_DIR=/path/to/vllm_scripts \
 ISOLATE_DP_REMOTE_VENV_BIN=/path/to/.venv/bin \
-./run_isolate_dp_test.sh \
-  -e presets/isolate_dp/Qwen3-0.6B_dp2_tp1_eager.sh
+python3 run_isolate_dp_test.py \
+  --preset isolate_dp/Qwen3-0.6B_dp2_tp1_eager
 ```
 
 The same can be passed on the command line:
 
 ```bash
-./run_isolate_dp_test.sh \
-  -e presets/isolate_dp/Qwen3-0.6B_dp2_tp1_eager.sh \
+python3 run_isolate_dp_test.py \
+  --preset isolate_dp/Qwen3-0.6B_dp2_tp1_eager \
   --remote-dir /path/to/vllm_scripts \
   --remote-venv-bin /path/to/.venv/bin
 ```
@@ -63,16 +63,16 @@ The same can be passed on the command line:
 Run only startup and `/v1/models` readiness:
 
 ```bash
-./run_isolate_dp_test.sh \
-  -e presets/isolate_dp/Qwen3-0.6B_dp2_tp1_eager.sh \
+python3 run_isolate_dp_test.py \
+  --preset isolate_dp/Qwen3-0.6B_dp2_tp1_eager \
   --no-test
 ```
 
 Keep processes running for manual testing:
 
 ```bash
-./run_isolate_dp_test.sh \
-  -e presets/isolate_dp/Qwen3-0.6B_dp2_tp1_eager.sh \
+python3 run_isolate_dp_test.py \
+  --preset isolate_dp/Qwen3-0.6B_dp2_tp1_eager \
   --keep-running
 ```
 

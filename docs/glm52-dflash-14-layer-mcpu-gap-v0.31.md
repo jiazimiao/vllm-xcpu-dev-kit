@@ -176,7 +176,7 @@ torch_xcpu 的 add 快路径要求 128 B 对齐（`torch_xcpu_impl/include/aten/
 
 ## 复现与分析资产
 
-预设（`cd vllm_scripts && ./run_vllm_test.sh -e diag/mcpu_trace/presets/<x>.sh`）：
+预设（`cd vllm_scripts && python3 run_vllm_test.py -e diag/mcpu_trace/presets/<x>.sh`）：
 
 - `runA_glm52_mxfp4_dp2tp2ep4_v5_6144.sh` — 现场形状（6144 tokens，无 spec decode），
   阴性对照；
