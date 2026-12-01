@@ -18,14 +18,13 @@ import json
 import os
 from pathlib import Path
 import re
-import shlex
-import subprocess
 import sys
 import time
 from typing import Any
 import urllib.error
 import urllib.request
 import uuid
+from environment import client_env
 
 
 QUERY_METRIC = "vllm:prefix_cache_queries"
@@ -194,32 +193,6 @@ class RunLogger:
         )
 
 
-def source_env_with_preset(script_dir: Path, preset_file: str | None) -> dict[str, str]:
-    repo_root = script_dir.parent
-    commands = [
-        "set -e",
-        f"source {shlex.quote(str(repo_root / 'common.sh'))}",
-        f"load_env_file {shlex.quote(str(repo_root / 'env.sh'))} >/dev/null",
-    ]
-    if preset_file:
-        commands.append(
-            f"load_preset_file {shlex.quote(str(Path(preset_file).resolve()))} >/dev/null"
-        )
-    else:
-        commands.append(f"load_user_config {shlex.quote(str(repo_root))} >/dev/null")
-    commands.append("env")
-    result = subprocess.run(
-        ["bash", "-c", "\n".join(commands)],
-        capture_output=True,
-        text=True,
-        env=os.environ,
-        check=False,
-    )
-    if result.returncode:
-        raise TestFailure(f"加载服务环境失败:\n{result.stderr}")
-    return dict(
-        line.split("=", 1) for line in result.stdout.splitlines() if "=" in line
-    )
 
 
 def request(
@@ -822,7 +795,7 @@ def main() -> int:
     print("[流] 每个 cold/hot 请求开始和完成时都会打印各自的 .log 输出路径")
     try:
         env = (
-            source_env_with_preset(Path(__file__).resolve().parent, args.e)
+            client_env(args.e)
             if not (args.port and args.model)
             else {}
         )

@@ -108,15 +108,6 @@ make_unique_dir() {
     printf '%s\n' "$dir"
 }
 
-resolve_vllm_port() {
-    bash -c '
-set -e
-source "$1/env.sh" >/dev/null
-source "$2" >/dev/null
-printf "%s\n" "${USER_VLLM_PORT:-}"
-' bash "$REPO_ROOT" "$PRESET_FILE"
-}
-
 check_vllm_health() {
     local port="$1"
     local url="http://127.0.0.1:${port}/v1/models"
@@ -227,7 +218,13 @@ PRESET_FILE="$(make_abs_input_path "$PRESET_INPUT")"
 OUTPUT_ROOT="$(make_abs_path "$OUTPUT_ROOT")"
 [ -f "$PRESET_FILE" ] || die "找不到预设文件: $PRESET_FILE"
 
-VLLM_PORT="$(resolve_vllm_port)"
+source "$REPO_ROOT/common.sh"
+set +u
+load_env_file "$REPO_ROOT/env.sh" >/dev/null || exit 1
+load_preset_file "$PRESET_FILE" >/dev/null || exit 1
+set -u
+VLLM_PORT="${USER_VLLM_PORT:-}"
+export VLLM_SCRIPTS_CONFIG_RESOLVED=1
 if [ "$HEALTH_CHECK" -eq 1 ]; then
     check_vllm_health "$VLLM_PORT"
 fi

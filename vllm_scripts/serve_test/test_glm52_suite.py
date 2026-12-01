@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """One-launch GLM5.2 end-to-end suite: single/multi stream x 0.5K/4K, short outputs.
 
-Needs a running server (run_vllm_test.sh --suite-test starts it once and calls this):
+Needs a running server (run_vllm_test.py --suite-test starts it once and calls this):
 
-  python serve_test/test_glm52_suite.py -e presets/mpi/moe/GLM-5.2-FP8_dp1_tp4_eager_fp8_kvcache.sh
+  python serve_test/test_glm52_suite.py -e mpi/moe/GLM-5.2-FP8_dp1_tp4_ep4_eager_fp8_kvcache
 
 Phases (each request is a streamed greedy chat completion capped at --max-tokens,
 with a unique cache_salt so no phase is served from the prefix cache):
@@ -33,7 +33,8 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from long_context_accuracy import load_cases, source_env_with_preset
+from environment import client_env
+from long_context_accuracy import load_cases
 
 HERE = Path(__file__).resolve().parent
 CASES_FILE = HERE / "long_context_data" / "long_context_squad_cases.jsonl"
@@ -135,7 +136,7 @@ def main():
     parser.add_argument("--output", type=Path, help="write the JSON report here")
     args = parser.parse_args()
 
-    env = source_env_with_preset(str(HERE), preset_file=args.e)
+    env = client_env(args.e)
     model = args.model or env.get("USER_VLLM_MODEL")
     base_url = args.base_url or f"http://127.0.0.1:{env.get('USER_VLLM_PORT', '8000')}"
     if not model:

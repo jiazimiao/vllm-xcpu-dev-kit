@@ -7,7 +7,7 @@
 #   python serve_test/long_context_accuracy.py --prepare-only
 #
 # 运行测试:
-#   python serve_test/long_context_accuracy.py -e ./presets/serial/xxx.sh
+#   python serve_test/long_context_accuracy.py -e serial/Qwen3-0.6B_dp1_tp1_eager
 #   PRESET=serial/xxx python serve_test/long_context_accuracy.py
 #
 # 说明:
@@ -21,9 +21,7 @@ import csv
 import json
 import os
 import re
-import shlex
 import string
-import subprocess
 import sys
 import time
 import traceback
@@ -35,6 +33,7 @@ from decimal import Decimal, InvalidOperation
 from datetime import datetime
 from pathlib import Path
 from typing import Any
+from environment import client_env
 
 
 SQUAD_DEV_URL = (
@@ -343,45 +342,6 @@ class TokenCounter:
             return sum(self.count(message["content"]) for message in messages)
 
 
-def source_env_with_preset(script_dir: str, preset_file: str | None = None) -> dict[str, str]:
-    vllm_scripts_dir = os.path.abspath(os.path.join(script_dir, ".."))
-    common_sh = os.path.join(vllm_scripts_dir, "common.sh")
-
-    bash_command = f"""
-set -e
-source {shlex.quote(common_sh)}
-load_env_file {shlex.quote(os.path.join(vllm_scripts_dir, "env.sh"))}
-"""
-
-    if preset_file:
-        bash_command += f"""
-load_preset_file {shlex.quote(preset_file)}
-"""
-    else:
-        bash_command += f"""
-load_user_config {shlex.quote(vllm_scripts_dir)}
-"""
-
-    bash_command += """
-env
-"""
-
-    result = subprocess.run(
-        ["bash", "-c", bash_command],
-        capture_output=True,
-        text=True,
-        env=os.environ,
-        check=False,
-    )
-    if result.returncode != 0:
-        raise RuntimeError(result.stderr.strip() or "加载环境变量失败")
-
-    env_vars: dict[str, str] = {}
-    for line in result.stdout.splitlines():
-        if "=" in line:
-            key, value = line.split("=", 1)
-            env_vars[key] = value
-    return env_vars
 
 
 def parse_length(value: str) -> int:
@@ -1087,10 +1047,10 @@ def parse_args() -> argparse.Namespace:
   python serve_test/long_context_accuracy.py --prepare-only
 
   # 默认测试 0.5k/4k/8k/16k/28k，28k 为跨 tokenizer 波动和输出预留空间
-  python serve_test/long_context_accuracy.py -e ./presets/serial/xxx.sh
+  python serve_test/long_context_accuracy.py -e serial/Qwen3-0.6B_dp1_tp1_eager
 
   # 重复完整长度列表 3 次
-  python serve_test/long_context_accuracy.py -e ./presets/serial/xxx.sh -n 3
+  python serve_test/long_context_accuracy.py -e serial/Qwen3-0.6B_dp1_tp1_eager -n 3
 
   # 也可使用任意正整数长度，并把答案文档放在上下文 90% 附近
   python serve_test/long_context_accuracy.py --lengths 2047,2048,2049,8k --answer-depth 0.9
@@ -1236,7 +1196,7 @@ def main() -> None:
         env_vars: dict[str, str] = {}
         if not args.prepare_only or args.tokenizer is None:
             try:
-                env_vars = source_env_with_preset(str(script_dir), preset_file=args.e)
+                env_vars = client_env(args.e)
             except Exception as exc:
                 if not args.prepare_only:
                     raise SystemExit(f"[错误] 加载环境变量失败: {exc}") from exc

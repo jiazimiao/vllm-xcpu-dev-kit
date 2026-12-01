@@ -134,10 +134,9 @@ def test_multimodal_presets_enable_images(
 ) -> None:
     python_bin_dir = str(Path(sys.prefix) / "bin")
     monkeypatch.setenv("PATH", os.pathsep.join((python_bin_dir, os.environ["PATH"])))
-    script_dir = str(Path(multimodal.__file__).resolve().parent)
     preset_path = multimodal.REPO_ROOT / "vllm_scripts" / preset
 
-    env = multimodal.source_env_with_preset(script_dir, str(preset_path))
+    env = multimodal.client_env(str(preset_path))
 
     assert env["USER_VLLM_MODEL"] == MODEL_ID
     assert env["USER_VLLM_TP_SIZE"] == expected_tp

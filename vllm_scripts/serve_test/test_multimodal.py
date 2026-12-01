@@ -5,15 +5,13 @@
 import argparse
 import base64
 import json
-import os
-import shlex
-import subprocess
 import sys
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+from environment import client_env
 
 REQUEST_TIMEOUT_SECONDS = 120.0
 MAX_LOG_BODY_CHARS = 8192
@@ -65,44 +63,6 @@ def format_body(body: str) -> str:
     return body[:MAX_LOG_BODY_CHARS] + "...<truncated>"
 
 
-def source_env_with_preset(
-    script_dir: str, preset_file: str | None = None
-) -> dict[str, str]:
-    """Load launcher variables using the same shell helpers as other tests."""
-    vllm_scripts_dir = Path(script_dir).resolve().parent
-    common_sh = vllm_scripts_dir / "common.sh"
-    env_sh = vllm_scripts_dir / "env.sh"
-
-    bash_command = [
-        "set -e",
-        f"source {shlex.quote(str(common_sh))}",
-        f"load_env_file {shlex.quote(str(env_sh))}",
-    ]
-    if preset_file:
-        bash_command.append(f"load_preset_file {shlex.quote(preset_file)}")
-    else:
-        bash_command.append(f"load_user_config {shlex.quote(str(vllm_scripts_dir))}")
-    bash_command.extend(["apply_runtime_overrides", "env"])
-
-    result = subprocess.run(
-        ["bash", "-c", "\n".join(bash_command)],
-        capture_output=True,
-        text=True,
-        env=os.environ,
-        check=False,
-    )
-    if result.returncode != 0:
-        detail = result.stderr.strip() or result.stdout.strip()
-        raise RuntimeError(f"failed to load launcher environment: {detail}")
-
-    env_vars: dict[str, str] = {}
-    for line in result.stdout.splitlines():
-        if "=" not in line:
-            continue
-        key, value = line.split("=", 1)
-        if key.isidentifier():
-            env_vars[key] = value
-    return env_vars
 
 
 def normalize_api_url(api_url: str) -> str:
@@ -511,9 +471,8 @@ def main() -> int:
         print("[REQUEST_FORMAT_ERROR] --timeout must be greater than 0")
         return 1
 
-    script_dir = str(Path(__file__).resolve().parent)
     try:
-        env_vars = source_env_with_preset(script_dir, args.e)
+        env_vars = client_env(args.e)
     except RuntimeError as exc:
         print(f"[STARTUP_ERROR] {exc}")
         return 1

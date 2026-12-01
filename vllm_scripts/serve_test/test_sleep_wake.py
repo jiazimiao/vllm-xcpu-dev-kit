@@ -9,40 +9,12 @@ run with --enable-sleep-mode and VLLM_SERVER_DEV_MODE=1.
 
 import argparse
 import json
-import os
-import shlex
-import subprocess
-import sys
 import time
 import urllib.error
 import urllib.request
 
 
-def load_preset_env(script_dir, preset_file):
-    vllm_scripts_dir = os.path.abspath(os.path.join(script_dir, ".."))
-    common_sh = os.path.join(vllm_scripts_dir, "common.sh")
-    command = f"""
-set -e
-source {shlex.quote(common_sh)}
-load_env_file {shlex.quote(os.path.join(vllm_scripts_dir, "env.sh"))}
-"""
-    if preset_file:
-        command += f"load_preset_file {shlex.quote(preset_file)}\n"
-    else:
-        command += f"load_user_config {shlex.quote(vllm_scripts_dir)}\n"
-    command += "apply_runtime_overrides\nenv\n"
-    result = subprocess.run(
-        ["bash", "-c", command], capture_output=True, text=True, env=os.environ
-    )
-    if result.returncode != 0:
-        print("[错误] 加载环境变量失败:\n" + result.stderr)
-        sys.exit(1)
-    env = {}
-    for line in result.stdout.splitlines():
-        if "=" in line:
-            key, _, value = line.partition("=")
-            env[key] = value
-    return env
+from environment import client_env
 
 
 def main():
@@ -55,8 +27,7 @@ def main():
     parser.add_argument("--rounds", type=int, default=2, help="sleep/wake cycles")
     args = parser.parse_args()
 
-    script_dir = os.path.dirname(os.path.abspath(__file__))
-    env = load_preset_env(script_dir, args.preset)
+    env = client_env(args.preset)
     base = (args.base_url or f"http://127.0.0.1:{env.get('USER_VLLM_PORT', '8000')}")
     base = base.rstrip("/")
     model = args.model or env.get("USER_VLLM_MODEL")

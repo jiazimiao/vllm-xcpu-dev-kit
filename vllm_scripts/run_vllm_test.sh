@@ -707,6 +707,10 @@ fi
 
 launcher_start_service
 launcher_wait_for_service
+export VLLM_SCRIPTS_CONFIG_RESOLVED=1
+if [ "$DISAGG_PREFILL" -eq 1 ]; then
+    export RUN_VLLM_EFFECTIVE_PORT="$PD_ROUTER_PORT"
+fi
 if [ "$DISAGG_PREFILL" -eq 1 ]; then
     launcher_start_error_monitor "$$"
 fi

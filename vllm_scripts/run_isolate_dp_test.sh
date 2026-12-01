@@ -502,7 +502,7 @@ if [ "$TEST_MODE" = "test" ]; then
     fi
 elif [ "$TEST_MODE" = "multi" ]; then
     log_info "运行 multi test..."
-    if python "$SCRIPT_DIR/serve_test/test_multl_stream.py" "${TEST_ENV_ARGS[@]}" --max-tokens "$MULTI_TEST_MAX_TOKENS" > "$TEST_LOG" 2>&1; then
+    if VLLM_SCRIPTS_CONFIG_RESOLVED=1 python "$SCRIPT_DIR/serve_test/test_multl_stream.py" "${TEST_ENV_ARGS[@]}" --max-tokens "$MULTI_TEST_MAX_TOKENS" > "$TEST_LOG" 2>&1; then
         log_success "Multi test 通过"
     else
         rc=$?
