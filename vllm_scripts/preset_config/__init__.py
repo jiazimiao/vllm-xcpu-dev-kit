@@ -3,7 +3,7 @@
 from functools import cache
 from importlib import import_module
 
-_FAMILIES = ('deepseek',)
+_FAMILIES = ('deepseek', 'glm')
 
 
 @cache

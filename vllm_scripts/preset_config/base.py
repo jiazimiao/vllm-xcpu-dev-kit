@@ -50,11 +50,11 @@ def eagle3(values):
     )
 
 
-def dflash_options(model, sample_method):
+def dflash_options(model, sample_method, num_tokens=5):
     return "--speculative-config", json.dumps({
         "method": "dflash",
         "model": model,
-        "num_speculative_tokens": 5,
+        "num_speculative_tokens": num_tokens,
         "kv_cache_dtype": "auto",
         "draft_sample_method": sample_method,
     }, separators=(",", ":"), ensure_ascii=False)
