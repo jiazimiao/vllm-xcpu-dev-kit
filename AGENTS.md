@@ -21,9 +21,9 @@
 
 每个 CI YAML 的 `run` 只写一条单行命令。需要多步操作时，在 `scripts/` 中编写 Python 脚本，由 YAML 单行调用。
 
-GitHub Actions 使用 Linux self-hosted runner。仓库内 PR 和 `dev/**` 分支的提交运行补丁格式检查及 `python scripts/test_vllm_scripts.py`，覆盖预设、启动器、发布脚本、离线分析工具及两套 DeepSeek 编码器。
+GitHub Actions 使用 Linux self-hosted runner。仓库内 PR 和 `dev/**` 分支的提交运行补丁格式检查及 `python scripts/test_vllm_scripts.py`，覆盖预设、启动器、发布脚本、离线分析工具、权重转换与重分片及两套 DeepSeek 编码器。回归作业也运行 Python/C++ 两进程 MPI 通信测试。
 
-真实模型作业使用 d146 runner 的 `XCPU_DEV_KIT_ROOT` 来定位已构建的套件，并从 `HF_HUB_CACHE` 读取本地 Qwen3-0.6B snapshot。可以通过仓库变量 `XCPU_CI_DEVKIT` 和 `XCPU_CI_QWEN3_MODEL` 覆盖这两个路径。回归测试、MPI 和离线工具测试使用 Nix 的 `.#ci` 环境。该作业通过 Python launcher 验证串行真权重请求，并执行 Python/C++ 两进程 MPI 通信测试与离线权重工具测试。推理日志作为 workflow artifact 保存。多机、冷编译和大模型验证按 [升级测试文档](docs/upgrade/README.md) 的环境和验收步骤执行。
+真实模型作业使用 d146 runner 的 `XCPU_DEV_KIT_ROOT` 来定位已构建的套件，并从 `HF_HUB_CACHE` 读取本地 Qwen3-0.6B snapshot。可以通过仓库变量 `XCPU_CI_DEVKIT` 和 `XCPU_CI_QWEN3_MODEL` 覆盖这两个路径。回归测试、MPI 和离线工具测试使用 Nix 的 `.#ci` 环境。该作业通过 Python launcher 验证串行真权重请求。推理日志作为 workflow artifact 保存。多机、冷编译和大模型验证按 [升级测试文档](docs/upgrade/README.md) 的环境和验收步骤执行。
 
 # 端到端测试方法
 

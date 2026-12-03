@@ -1,4 +1,4 @@
-name: vLLM scripts
+name: Dev-kit CI
 
 on:
   pull_request:
@@ -24,6 +24,8 @@ jobs:
         run: git diff --check "$CI_BASE_SHA"...HEAD
       - name: Regression and launcher tests
         run: nix develop .#ci --command python scripts/test_vllm_scripts.py
+      - name: Run MPI communication smoke tests
+        run: nix develop .#ci --command python scripts/test_vllm_runtime.py mpi
 
   e2e:
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
@@ -44,9 +46,3 @@ jobs:
         with:
           name: qwen3-e2e-logs
           path: vllm_scripts/logs/ci/
-      - name: Run MPI communication smoke tests
-        if: success() || failure()
-        run: nix develop .#ci --command python scripts/test_vllm_runtime.py mpi
-      - name: Run offline checkpoint tests
-        if: success() || failure()
-        run: nix develop .#ci --command python scripts/test_vllm_runtime.py offline

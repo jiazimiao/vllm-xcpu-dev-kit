@@ -15,9 +15,12 @@ from config import load_config
 def main():
     subprocess.run(
         [
-            sys.executable, "-m", "pytest", "-q",
+            sys.executable, "-m", "pytest", "-q", "-rs",
             *sorted((REPO / "tests").glob("test_afd_*.py")),
             "tests/test_release_scripts.py",
+            "tests/test_reshard_hf_safetensors.py",
+            "vllm_scripts/tools/test_convert_deepseek_v41_int8_ue8m0.py",
+            "vllm_scripts/tools/test_convert_glm_int8_ue8m0.py",
             "tools/vllm_triton_kernel_analyzer/tests",
             "vllm_scripts/tools/test_eval_qda_kl_vllm.py",
             "vllm_scripts/serve_test/test_long_context_accuracy_scoring.py",
