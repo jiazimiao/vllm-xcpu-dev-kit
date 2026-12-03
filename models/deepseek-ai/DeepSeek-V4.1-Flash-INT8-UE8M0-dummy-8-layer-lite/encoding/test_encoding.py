@@ -572,7 +572,7 @@ def test_v41_task_sp_token() -> None:
 
 ENCODING_DIR = Path(__file__).resolve().parent
 ENCODING_FIXTURES_DIR = ENCODING_DIR / "tests"
-INFERENCE_EXAMPLES_DIR = ENCODING_DIR.parent / "inference" / "examples"
+INFERENCE_EXAMPLES_DIR = ENCODING_DIR.parents[3] / "tests" / "fixtures" / "deepseek_v41"
 
 FIXTURE_CASE_IDS = sorted(
     int(p.stem.split("_")[-1])

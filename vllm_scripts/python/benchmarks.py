@@ -9,7 +9,8 @@ from pathlib import Path
 from cli_arguments import serve_options, split_options
 
 from config import load_config
-from serving import PYTHON, ROOT
+from paths import ROOT
+from serving import PYTHON
 
 DATA = ROOT / "serve_test/data"
 

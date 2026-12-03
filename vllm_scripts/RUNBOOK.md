@@ -2,33 +2,41 @@
 
 本文档说明 `vllm_scripts` 的统一入口、底层等价命令和调试拆解方式。
 
-## 统一入口
+## 目录结构
+
+- `python/` 包含 Python 启动器、预设解析、测试与基准调度，以及跨节点 AFD 验证入口。
+- `run_vllm_test.sh`、`run_isolate_dp_test.sh`、`serve/` 和 `presets/` 提供原有 Shell 启动流程和预设，已有调用可继续使用原路径。
+- `serve_test/` 和 `mpi_tools/` 提供两个流程共用的测试客户端、数据和 MPI 工具。默认日志和缓存仍以 `vllm_scripts/` 为基准。
+
+AI 默认使用 `python/` 下的入口开展开发和验证。Python 是 Shell 启动流程的功能超集，沿用已有 Shell 入口和预设路径，新增启动功能和预设在 Python 中实现。Python 启动器可以直接接收 `presets/` 下已收录的 Shell 预设路径，并由 Python 解析对应配置。
+
+## Python 入口
 
 在开发环境中查看可用预设并启动。
 
 ```bash
 cd vllm_scripts
-python3 run_vllm_test.py --list-presets
-python3 run_vllm_test.py --preset serial/Qwen3-0.6B_dp1_tp1_eager --dry-run
+python3 python/run_vllm_test.py --list-presets
+python3 python/run_vllm_test.py --preset serial/Qwen3-0.6B_dp1_tp1_eager --dry-run
 ```
 
 常用选项：
 
 ```bash
 # 常规启动 + 单请求正确性测试
-python3 run_vllm_test.py --preset serial/Qwen3-0.6B_dp1_tp1_eager
+python3 python/run_vllm_test.py --preset serial/Qwen3-0.6B_dp1_tp1_eager
 
 # 只启动，不测试；用于手动调试
-python3 run_vllm_test.py --no-test --preset serial/Qwen3-0.6B_dp1_tp1_eager --launcher mp
+python3 python/run_vllm_test.py --no-test --preset serial/Qwen3-0.6B_dp1_tp1_eager --launcher mp
 
 # 目标端口被占用时，显式允许自动选择后续空闲端口
-python3 run_vllm_test.py --preset serial/Qwen3-0.6B_dp1_tp1_eager --launcher mp --auto-port
+python3 python/run_vllm_test.py --preset serial/Qwen3-0.6B_dp1_tp1_eager --launcher mp --auto-port
 
 # MPI 启动 + 测试
-python3 run_vllm_test.py --preset mpi/moe/Qwen3-30B-A3B_dp2_tp2_ep_eager_alltoallv_v2
+python3 python/run_vllm_test.py --preset mpi/moe/Qwen3-30B-A3B_dp2_tp2_ep_eager_alltoallv_v2
 
 # P/D 分离 + 并发测试
-python3 run_vllm_test.py --pd --multi-test --preset mpi/moe/Qwen3-30B-A3B_dp2_tp2_ep_eager_alltoallv_v2
+python3 python/run_vllm_test.py --pd --multi-test --preset mpi/moe/Qwen3-30B-A3B_dp2_tp2_ep_eager_alltoallv_v2
 ```
 
 ## 端口与就绪判定
@@ -52,7 +60,7 @@ P/D 会分别为 prefill、decode 和 router 分配端口。用 `--pd --dry-run`
 统一入口：
 
 ```bash
-python3 run_vllm_test.py --preset serial/Qwen3-0.6B_dp1_tp1_eager --launcher mp
+python3 python/run_vllm_test.py --preset serial/Qwen3-0.6B_dp1_tp1_eager --launcher mp
 ```
 
 本质上等价于两个终端：
@@ -60,13 +68,13 @@ python3 run_vllm_test.py --preset serial/Qwen3-0.6B_dp1_tp1_eager --launcher mp
 ```bash
 # 终端 1：启动 vLLM
 cd vllm_scripts
-python3 serving.py mp --preset serial/Qwen3-0.6B_dp1_tp1_eager
+python3 python/serving.py mp --preset serial/Qwen3-0.6B_dp1_tp1_eager
 ```
 
 ```bash
 # 终端 2：测试
 cd vllm_scripts
-python3 serving.py request --preset serial/Qwen3-0.6B_dp1_tp1_eager
+python3 python/serving.py request --preset serial/Qwen3-0.6B_dp1_tp1_eager
 ```
 
 如果 mp 模式出问题，优先直接用这两条命令复现，避免先排查 wrapper。
@@ -76,7 +84,7 @@ python3 serving.py request --preset serial/Qwen3-0.6B_dp1_tp1_eager
 统一入口：
 
 ```bash
-python3 run_vllm_test.py --preset mpi/moe/Qwen3-30B-A3B_dp2_tp2_ep_eager_alltoallv_v2 --launcher mpi
+python3 python/run_vllm_test.py --preset mpi/moe/Qwen3-30B-A3B_dp2_tp2_ep_eager_alltoallv_v2 --launcher mpi
 ```
 
 本质上等价于三个终端：
@@ -84,21 +92,21 @@ python3 run_vllm_test.py --preset mpi/moe/Qwen3-30B-A3B_dp2_tp2_ep_eager_alltoal
 ```bash
 # 终端 1：启动 API head
 cd vllm_scripts
-python3 serving.py head --preset mpi/moe/Qwen3-30B-A3B_dp2_tp2_ep_eager_alltoallv_v2
+python3 python/serving.py head --preset mpi/moe/Qwen3-30B-A3B_dp2_tp2_ep_eager_alltoallv_v2
 ```
 
 ```bash
 # 终端 2：启动 MPI worker
 cd vllm_scripts
 mpirun --bind-to none --map-by slot -np 4 \
-  python3 serving.py rank \
+  python3 python/serving.py rank \
   --preset mpi/moe/Qwen3-30B-A3B_dp2_tp2_ep_eager_alltoallv_v2
 ```
 
 ```bash
 # 终端 3：测试
 cd vllm_scripts
-python3 serving.py request --preset mpi/moe/Qwen3-30B-A3B_dp2_tp2_ep_eager_alltoallv_v2
+python3 python/serving.py request --preset mpi/moe/Qwen3-30B-A3B_dp2_tp2_ep_eager_alltoallv_v2
 ```
 
 其中 `-np 4` 来自：
@@ -114,22 +122,22 @@ USER_VLLM_DATA_PARALLEL_SIZE * USER_VLLM_TP_SIZE * USER_VLLM_PP_SIZE
 仍然使用统一入口：
 
 ```bash
-python3 run_vllm_test.py --no-test --preset <name> --launcher mp
-python3 run_vllm_test.py --no-test --preset <name> --launcher mpi
-python3 run_vllm_test.py --no-test --pd --preset <name>
+python3 python/run_vllm_test.py --no-test --preset <name> --launcher mp
+python3 python/run_vllm_test.py --no-test --preset <name> --launcher mpi
+python3 python/run_vllm_test.py --no-test --pd --preset <name>
 ```
 
 `--no-test` 会在服务就绪后保持前台运行。另开终端手动测试：
 
 ```bash
 cd vllm_scripts
-python3 serving.py request --preset <name>
+python3 python/serving.py request --preset <name>
 ```
 
 P/D 模式下，手动请求使用启动日志中打印的 router 端口。
 
 ```bash
-RUN_VLLM_EFFECTIVE_PORT=<router-port> python3 serving.py request --preset <name>
+RUN_VLLM_EFFECTIVE_PORT=<router-port> python3 python/serving.py request --preset <name>
 ```
 
 ### 单独运行长上下文 QA 测试
@@ -156,7 +164,7 @@ python serve_test/long_context_accuracy.py \
 
 ```bash
 cd vllm_scripts
-VLLM_TEST_MAX_WAIT=1200 python3 run_vllm_test.py \
+VLLM_TEST_MAX_WAIT=1200 python3 python/run_vllm_test.py \
   --no-test \
   --preset serial/Qwen3.5-4B_dp1_tp1_eager
 ```
@@ -232,7 +240,7 @@ GLM-5.2 sparse MLA、prefix cache 和 MTP-5 的历史证据、指标复算与额
 ```bash
 # 终端 1：只启动 multimodal 服务
 cd vllm_scripts
-python3 run_vllm_test.py --no-test --launcher mp \
+python3 python/run_vllm_test.py --no-test --launcher mp \
   --preset serial/Qwen3.5-4B_dp1_tp1_eager_multimodal
 ```
 
@@ -253,7 +261,7 @@ python ./serve_test/test_multimodal.py \
 
 ```bash
 # 终端 1
-python3 serving.py mp \
+python3 python/serving.py mp \
   --preset serial/Qwen3.5-4B_dp1_tp1_eager_multimodal
 
 # 终端 2
@@ -282,7 +290,7 @@ python ./serve_test/test_multimodal.py \
 ## P/D 分离
 
 ```bash
-python3 run_vllm_test.py --pd --multi-test --preset mpi/moe/Qwen3-30B-A3B_dp2_tp2_ep_eager_alltoallv_v2
+python3 python/run_vllm_test.py --pd --multi-test --preset mpi/moe/Qwen3-30B-A3B_dp2_tp2_ep_eager_alltoallv_v2
 ```
 
 默认配置为 1 个 prefill 实例、1 个 decode 实例和 1 个 router。用 `USER_VLLM_PD_PREFILL_COUNT` 与 `USER_VLLM_PD_DECODE_COUNT` 调整实例数。用 `USER_VLLM_PD_PREFILL_PRESET` 和 `USER_VLLM_PD_DECODE_PRESET` 按角色指定不同预设。

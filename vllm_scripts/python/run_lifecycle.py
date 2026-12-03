@@ -14,7 +14,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from preset_config.base import ROOT
+from paths import ROOT
 from serving_http import api_json
 
 PYTHON = sys.executable

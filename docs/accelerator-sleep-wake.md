@@ -44,5 +44,5 @@ cd torch_xcpu && python -m pytest test/test_device_runtime_sleep.py -v
 # 插件后端
 cd vllm-xcpu-plugin && python -m pytest tests/plugin_tests/test_sleep_mode.py -v
 # 端到端：greedy 输出 → sleep → wake_up → 同 prompt 输出逐 token 一致，循环两轮
-cd vllm_scripts && python3 run_vllm_test.py --preset serial/Qwen3-0.6B_dp1_tp1_eager_sleep --sleep-test
+cd vllm_scripts && python3 python/run_vllm_test.py --preset serial/Qwen3-0.6B_dp1_tp1_eager_sleep --sleep-test
 ```

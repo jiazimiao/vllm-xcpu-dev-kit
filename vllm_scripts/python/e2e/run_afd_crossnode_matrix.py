@@ -7,9 +7,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from paths import PYTHON_DIR, ROOT
 from preset_config.base import default_host
 
 
@@ -46,7 +46,7 @@ def main():
         env[name] = env.get(name) or default()
     for ranks, preset in matrix(args.mode):
         code = subprocess.call(
-            [sys.executable, str(ROOT / "run_vllm_test.py"), "--preset", f"mpi/moe/{preset}",
+            [sys.executable, str(PYTHON_DIR / "run_vllm_test.py"), "--preset", f"mpi/moe/{preset}",
              "--multi-test", "--multi-test-temperature", "0", "--test-timeout", "300", *extra],
             cwd=ROOT, env=env | {"USER_VLLM_EP_SIZE": str(ranks)},
         )

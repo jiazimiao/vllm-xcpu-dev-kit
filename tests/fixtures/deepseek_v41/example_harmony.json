@@ -1,0 +1,76 @@
+[
+  {
+    "messages": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "image_url",
+            "image_url": {
+              "url": "image1.png"
+            }
+          },
+          {
+            "type": "image_url",
+            "image_url": {
+              "url": "image2.png"
+            }
+          },
+          {
+            "type": "text",
+            "text": "Compare these images."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "user",
+        "content": "Explain your answer."
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "user",
+        "content": "Find the record."
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "type": "function",
+            "function": {
+              "name": "lookup",
+              "arguments": "{\"query\":\"record\"}"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "messages": [
+      {
+        "role": "system",
+        "content": "Answer the question."
+      },
+      {
+        "role": "user",
+        "content": "What is your answer?"
+      },
+      {
+        "role": "assistant",
+        "content": "Here is my answer."
+      },
+      {
+        "role": "system",
+        "content": "Mid-conversation instruction update"
+      }
+    ]
+  }
+]

@@ -192,7 +192,7 @@ _USER_ENV_TEMPLATE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 _TORCH_XCPU_AOTI_ENV="$(
 AOTI_EXTRA_CFLAGS= \
 AOTI_EXTRA_LDFLAGS= \
-python "${_USER_ENV_TEMPLATE_DIR}/torch_xcpu_aoti_env.py"
+python "${_USER_ENV_TEMPLATE_DIR}/python/torch_xcpu_aoti_env.py"
 )" || exit 1
 eval "${_TORCH_XCPU_AOTI_ENV}"
 unset _USER_ENV_TEMPLATE_DIR _TORCH_XCPU_AOTI_ENV

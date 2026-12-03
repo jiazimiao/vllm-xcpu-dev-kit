@@ -8,7 +8,7 @@ import os
 import sys
 from collections.abc import Iterator
 from contextlib import contextmanager
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
@@ -18,6 +18,21 @@ import pytest
 import test_multimodal as multimodal
 
 MODEL_ID = "Qwen/Qwen3.5-0.8B"
+
+
+@pytest.fixture(autouse=True)
+def image_fixtures(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # Black and white 1×1 PNGs let the mock API distinguish the payloads.
+    pixels = (
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGNgAAAAAgABSK+kcQAAAABJRU5ErkJggg==",
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAAAAAA6fptVAAAACklEQVR4nGP4DwABAQEAsTj2FAAAAABJRU5ErkJggg==",
+    )
+    cases = []
+    for case, png in zip(multimodal.IMAGE_CASES, pixels, strict=True):
+        path = tmp_path / case.path.name
+        path.write_bytes(base64.b64decode(png))
+        cases.append(replace(case, path=path))
+    monkeypatch.setattr(multimodal, "IMAGE_CASES", tuple(cases))
 
 
 @dataclass
@@ -150,7 +165,9 @@ def test_multimodal_presets_enable_images(
 def test_checker_passes_against_mock_api(capsys: pytest.CaptureFixture[str]) -> None:
     state = MockApiState()
     with mock_api(state) as api_url:
-        result = multimodal.run_multimodal_test(api_url, MODEL_ID, timeout=2)
+        result = multimodal.run_multimodal_test(
+            api_url, MODEL_ID, timeout=2, image_cases=multimodal.IMAGE_CASES
+        )
 
     output = capsys.readouterr().out
     assert result == 0
@@ -162,7 +179,9 @@ def test_checker_passes_against_mock_api(capsys: pytest.CaptureFixture[str]) -> 
 def test_checker_rejects_wrong_model(capsys: pytest.CaptureFixture[str]) -> None:
     state = MockApiState(model_ids=("other-model",))
     with mock_api(state) as api_url:
-        result = multimodal.run_multimodal_test(api_url, MODEL_ID, timeout=2)
+        result = multimodal.run_multimodal_test(
+            api_url, MODEL_ID, timeout=2, image_cases=multimodal.IMAGE_CASES
+        )
 
     output = capsys.readouterr().out
     assert result == 1
@@ -197,7 +216,9 @@ def test_checker_reports_failures(
 ) -> None:
     state = MockApiState(chat_status=status, chat_body=body)
     with mock_api(state) as api_url:
-        result = multimodal.run_multimodal_test(api_url, MODEL_ID, timeout=2)
+        result = multimodal.run_multimodal_test(
+            api_url, MODEL_ID, timeout=2, image_cases=multimodal.IMAGE_CASES
+        )
 
     output = capsys.readouterr().out
     assert result == 1

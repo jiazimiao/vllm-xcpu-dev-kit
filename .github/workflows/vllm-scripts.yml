@@ -1,0 +1,52 @@
+name: vLLM scripts
+
+on:
+  pull_request:
+  push:
+    branches: ['dev/**']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check patch formatting
+        env:
+          CI_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: git diff --check "$CI_BASE_SHA"...HEAD
+      - name: Regression and launcher tests
+        run: nix develop .#ci --command python scripts/test_vllm_scripts.py
+
+  e2e:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 45
+    env:
+      XCPU_CI_DEVKIT: ${{ vars.XCPU_CI_DEVKIT }}
+      XCPU_CI_QWEN3_MODEL: ${{ vars.XCPU_CI_QWEN3_MODEL }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Qwen3 inference
+        run: 'nix develop --command "${XCPU_CI_DEVKIT:-$XCPU_DEV_KIT_ROOT}/.venv/bin/python" scripts/test_vllm_runtime.py e2e'
+      - name: Upload inference logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qwen3-e2e-logs
+          path: vllm_scripts/logs/ci/
+      - name: Run MPI communication smoke tests
+        if: success() || failure()
+        run: nix develop .#ci --command python scripts/test_vllm_runtime.py mpi
+      - name: Run offline checkpoint tests
+        if: success() || failure()
+        run: nix develop .#ci --command python scripts/test_vllm_runtime.py offline

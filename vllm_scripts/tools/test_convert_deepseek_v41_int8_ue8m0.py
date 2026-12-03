@@ -237,8 +237,8 @@ def test_streaming_conversion_preserves_mxfp4_and_engram(tmp_path: Path) -> None
 
 
 def test_real_checkpoint_classification_if_present() -> None:
-    real_dir = Path(
-        "/root/.cache/modelscope/models/deepseek-ai--DeepSeek-V4.1-Flash-1017/snapshots/master"
+    real_dir = Path.home() / (
+        ".cache/modelscope/models/deepseek-ai--DeepSeek-V4.1-Flash-1017/snapshots/master"
     )
     if not real_dir.is_dir():
         pytest.skip("Real DeepSeek-V4.1-Flash checkpoint not present")

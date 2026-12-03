@@ -12,7 +12,8 @@ from pathlib import Path
 from cli_arguments import serve_options, split_options
 from config import load_config
 from serving_http import chat_completion
-from preset_config.base import ROOT, default_host
+from paths import ROOT
+from preset_config.base import default_host
 
 PYTHON = sys.executable
 MPI_RANK_ENV = (

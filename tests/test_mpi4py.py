@@ -24,6 +24,7 @@ def main():
             print(f"进程 {rank}: 已发送数据到进程 1")
     elif rank == 1:
         data = comm.recv(source=0, tag=11)
+        assert data == {'key': 'value', 'number': 42}, data
         print(f"进程 {rank}: 收到来自进程 0 的数据: {data}")
 
     # --- 3. 集体通信 (Collective Communication: Reduction) ---
@@ -38,6 +39,7 @@ def main():
         # 验证结果：0 + 1 + ... + (size-1) = size * (size-1) / 2
         expected = size * (size - 1) / 2
         print(f"--- 验证 ---")
+        assert sum_val[0] == expected, sum_val[0]
         print(f"所有进程 Rank 的求和结果为: {sum_val[0]} (预期值: {expected})")
 
 if __name__ == "__main__":

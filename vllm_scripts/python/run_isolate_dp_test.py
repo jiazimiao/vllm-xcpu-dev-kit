@@ -15,9 +15,10 @@ import time
 from pathlib import Path
 
 from config import load_config, preset_name
+from paths import ROOT
 from run_lifecycle import Run, RunInterrupted, interrupted
 from serving_tests import run_test
-from serving import ROOT, serve_command
+from serving import serve_command
 
 
 def first_ip(text):
@@ -126,7 +127,8 @@ def main():
     pids.mkdir(parents=True)
     run = Run(root.parent, args.run_id, path=root)
     remote_python = (args.remote_venv_bin or args.remote_dir.parent / ".venv/bin") / "python3"
-    remote = [str(remote_python), str(args.remote_dir / Path(__file__).name)]
+    launcher_path = Path(__file__).resolve().relative_to(ROOT)
+    remote = [str(remote_python), str(args.remote_dir / launcher_path)]
     started = []
     for sig in (signal.SIGTERM, signal.SIGINT):
         signal.signal(sig, interrupted)

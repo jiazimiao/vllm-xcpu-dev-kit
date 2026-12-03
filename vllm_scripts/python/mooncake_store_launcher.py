@@ -7,7 +7,7 @@ import os
 import shlex
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+from paths import ROOT
 
 
 def main():

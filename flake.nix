@@ -7,6 +7,14 @@
     let
       pkgs = nixpkgs.legacyPackages.x86_64-linux;
     in {
+      devShells.x86_64-linux.ci = pkgs.mkShell {
+        packages = [
+          (pkgs.python313.withPackages (ps: with ps; [ mpi4py numpy pytest safetensors torch ]))
+          pkgs.git
+          pkgs.openmpi
+        ];
+      };
+
       devShells.x86_64-linux.default = pkgs.mkShell {
         packages = with pkgs; [
           python313

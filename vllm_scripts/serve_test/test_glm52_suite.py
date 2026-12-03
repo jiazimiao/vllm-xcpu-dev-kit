@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """One-launch GLM5.2 end-to-end suite: single/multi stream x 0.5K/4K, short outputs.
 
-Needs a running server (run_vllm_test.py --suite-test starts it once and calls this):
+Needs a running server (python/run_vllm_test.py --suite-test starts it once and calls this):
 
   python serve_test/test_glm52_suite.py -e mpi/moe/GLM-5.2-FP8_dp1_tp4_ep4_eager_fp8_kvcache
 

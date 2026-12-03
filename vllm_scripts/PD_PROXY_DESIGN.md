@@ -46,7 +46,7 @@ decode  vLLM instance(s)         [kv_consumer]
 默认启用 `mooncake` backend + `vllm-router`：
 
 ```bash
-python3 run_vllm_test.py --pd --preset <name>
+python3 python/run_vllm_test.py --pd --preset <name>
 ```
 
 切换到 `mooncake_multi`（`MooncakeConnector` + `MooncakeStoreConnector`）：
@@ -55,7 +55,7 @@ python3 run_vllm_test.py --pd --preset <name>
 MOONCAKE_CONFIG_PATH=/path/to/mooncake_config.json \
 USER_VLLM_PD_KV_BACKEND=mooncake_multi \
 USER_VLLM_PD_MOONCAKE_PROTOCOL=rdma \
-python3 run_vllm_test.py --pd --preset <name>
+python3 python/run_vllm_test.py --pd --preset <name>
 ```
 
 相关可调环境变量：

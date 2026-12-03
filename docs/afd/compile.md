@@ -24,7 +24,7 @@ compile preset：USER_VLLM_AFD_F_COMPILE=1
   → ExpertServiceOptions → ExpertServiceV7 / ExpertServiceV8 → torch.compile
 ```
 
-eager preset 设置该变量为 `0`，模板不传 `--compile`，F 的 `compile_model` 默认值为 False。使用 `run_vllm_test.py --preset <name>` 时无需自行添加 F 参数。A 的模式由 `USER_VLLM_EAGER_OR_NOT` 控制：compile 文件清空该变量，eager 文件设置 `--enforce-eager`。
+eager preset 设置该变量为 `0`，模板不传 `--compile`，F 的 `compile_model` 默认值为 False。使用 `python/run_vllm_test.py --preset <name>` 时无需自行添加 F 参数。A 的模式由 `USER_VLLM_EAGER_OR_NOT` 控制：compile 文件清空该变量，eager 文件设置 `--enforce-eager`。
 
 ```bash
 source .venv/bin/activate
@@ -36,7 +36,7 @@ export USER_VLLM_MAX_NUM_BATCHED_TOKENS=32
 export TORCH_XCPU_ENABLE_CHECK=1
 
 cd vllm_scripts
-python3 run_vllm_test.py \
+python3 python/run_vllm_test.py \
   --preset mpi/moe/Qwen3-30B-A3B_dp1_tp2_af_ep_compile_v7 \
   --multi-test --multi-test-temperature 0 --test-timeout 300
 ```
@@ -44,7 +44,7 @@ python3 run_vllm_test.py \
 hostfile、模型路径和 RPC IP 按部署环境修改。对现有跨机矩阵启用 compile：
 
 ```bash
-python3 vllm_scripts/e2e/run_afd_crossnode_matrix.py --mode compile
+python3 vllm_scripts/python/e2e/run_afd_crossnode_matrix.py --mode compile
 ```
 
 修改编译相关实现后，可以先重命名现有缓存，或使用 `--set VLLM_CACHE_ROOT=/path/to/cache` 与 `--set TORCHINDUCTOR_CACHE_DIR=/path/to/inductor` 为本次运行指定缓存。A/F 可以共享 Inductor 缓存，进程各自维护运行期 tensor 和通信状态。
@@ -97,7 +97,7 @@ Inductor 配置与当前 MCPU 路径一致，关闭 epilogue fusion、pattern ma
 修改位置：
 
 - `vllm-xcpu-plugin/vllm_xcpu_plugin/af_ep/moe/{__main__,runner,service_v7}.py`
-- `python3 vllm_scripts/serving.py mpmd`
+- `python3 vllm_scripts/python/serving.py mpmd`
 - `torch_xcpu/torch_xcpu/csrc/moe_ep/moe_af_v7_ops.cpp`
 - `torch_xcpu/scripts/generate_aoti_wrappers.py`
 

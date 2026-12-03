@@ -14,7 +14,7 @@ from pathlib import Path
 
 from environment import load_config
 from serving_http import api_json
-from serving import ROOT
+from paths import ROOT
 
 WARNINGS = re.compile(r"\[警告\]|\[请求失败\]|\[空输出诊断\]|空正文|空输出")
 

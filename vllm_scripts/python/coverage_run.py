@@ -5,7 +5,7 @@ import os
 import subprocess
 import sys
 
-from preset_config.base import ROOT
+from paths import PYTHON_DIR, ROOT
 
 
 def main():
@@ -18,7 +18,7 @@ def main():
         if model == "Qwen3.6-35B-A3B":
             env["VLLM_TEST_MAX_WAIT"] = "1000"
         for backend, tp in variants:
-            command = [sys.executable, str(ROOT / "run_vllm_test.py"), "--coverage",
+            command = [sys.executable, str(PYTHON_DIR / "run_vllm_test.py"), "--coverage",
                        "--preset", f"{backend}/{model}_dp1_tp{tp}_eager", *sys.argv[1:]]
             code = subprocess.call(command, cwd=ROOT, env=env)
             if code:

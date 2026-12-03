@@ -17,7 +17,17 @@
 
 插件对 vLLM 的覆盖、重绑和 adapter 都登记在上游契约清单中（`vllm-xcpu-plugin/vllm_xcpu_plugin/models/<category>/upstream.py`）。出现 `[XCPU-UPSTREAM-DRIFT]` / `KernelVersionError`、升级 vLLM、或新增/修改 patch 时，按 `vllm-xcpu-plugin/docs/UPSTREAM_CONTRACTS.md`（skill：`vllm-xcpu-plugin/.claude/skills/upstream-drift`）处理。
 
+# CI
+
+每个 CI YAML 的 `run` 只写一条单行命令。需要多步操作时，在 `scripts/` 中编写 Python 脚本，由 YAML 单行调用。
+
+GitHub Actions 使用 Linux self-hosted runner。仓库内 PR 和 `dev/**` 分支的提交运行补丁格式检查及 `python scripts/test_vllm_scripts.py`，覆盖预设、启动器、发布脚本、离线分析工具及两套 DeepSeek 编码器。
+
+真实模型作业使用 d146 runner 的 `XCPU_DEV_KIT_ROOT` 来定位已构建的套件，并从 `HF_HUB_CACHE` 读取本地 Qwen3-0.6B snapshot。可以通过仓库变量 `XCPU_CI_DEVKIT` 和 `XCPU_CI_QWEN3_MODEL` 覆盖这两个路径。回归测试、MPI 和离线工具测试使用 Nix 的 `.#ci` 环境。该作业通过 Python launcher 验证串行真权重请求，并执行 Python/C++ 两进程 MPI 通信测试与离线权重工具测试。推理日志作为 workflow artifact 保存。多机、冷编译和大模型验证按 [升级测试文档](docs/upgrade/README.md) 的环境和验收步骤执行。
+
 # 端到端测试方法
+
+AI 在开发和调试 vLLM 启动、预设、测试与基准时，默认使用 `vllm_scripts/python/` 下的 Python 入口，并在 Python 实现中添加新功能。Python 以覆盖已有 Shell 启动用法为基线，可以独立扩展功能和预设。涉及现有 Shell 调用方的兼容性修复，或任务明确要求验证 Shell 流程时，再使用对应的 Shell 脚本。目录说明见 [vLLM Scripts Runbook](vllm_scripts/RUNBOOK.md)。
 
 等待测试时，建议设置好合适的超时时间后，直接等待结束即可，不需要反复查看日志的状态。除非需要调试启动的早期状态或获取必要的信息。
 
@@ -34,15 +44,15 @@ cd vllm_scripts
 # 附加 --multi-test 启动参数
 
 # 最简测试
-python3 run_vllm_test.py --preset serial/Qwen3-0.6B_dp1_tp1_eager
+python3 python/run_vllm_test.py --preset serial/Qwen3-0.6B_dp1_tp1_eager
 # Compile 最简测试
-python3 run_vllm_test.py --preset serial/Qwen3-0.6B_dp1_tp1_compile
+python3 python/run_vllm_test.py --preset serial/Qwen3-0.6B_dp1_tp1_compile
 # Qwen3.5 最简测试
-vllm_scripts/presets/serial/Qwen3.5-0.8B_dp1_tp1_eager.sh
+python3 python/run_vllm_test.py --preset serial/Qwen3.5-0.8B_dp1_tp1_eager
 # Qwen3.6 量化 + EP 测试
-python3 run_vllm_test.py --preset mpi/moe/Qwen3.6-35B-A3B-FP8_dp2_tp2_ep_eager_alltoallv_v6
+python3 python/run_vllm_test.py --preset mpi/moe/Qwen3.6-35B-A3B-FP8_dp2_tp2_ep_eager_alltoallv_v6
 # 预测解码
-python3 run_vllm_test.py --preset serial/dflash/Qwen3.5-4B_dp1_tp1_eager_dflash_4 --multi-test
+python3 python/run_vllm_test.py --preset serial/dflash/Qwen3.5-4B_dp1_tp1_eager_dflash_4 --multi-test
 ```
 
 日志一般在 ./vllm_scripts/logs/runs

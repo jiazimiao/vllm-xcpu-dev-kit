@@ -48,7 +48,7 @@ python vllm_scripts/tools/calc_pd_deploy_plan.py \
 
 也可以分离传入 `--prefill-url` / `--decode-url`，或省略 URL 进入离线公式计算模式（详见 `--help`）。
 
-若需在套件内跑单组 `1P x 1D` 验证（`run_vllm_test.py --pd` + `vllm-router`）：
+若需在套件内跑单组 `1P x 1D` 验证（`python/run_vllm_test.py --pd` + `vllm-router`）：
 
 ```bash
 cd vllm_scripts
@@ -59,5 +59,5 @@ USER_VLLM_PD_KV_BACKEND=mooncake \
 USER_VLLM_PD_MOONCAKE_PROTOCOL=rdma \
 USER_VLLM_PD_PREFILL_PRESET=$D/Qwen3.8-27B-FP8_dp1_tp4_compile_dflash2_5_prefill.sh \
 USER_VLLM_PD_DECODE_PRESET=$D/Qwen3.8-27B-FP8_dp1_tp4_compile_dflash2_5_decode.sh \
-python3 run_vllm_test.py --pd --multi-test -e $D/Qwen3.8-27B-FP8_dp1_tp4_compile_dflash2_5_decode.sh
+python3 python/run_vllm_test.py --pd --multi-test -e $D/Qwen3.8-27B-FP8_dp1_tp4_compile_dflash2_5_decode.sh
 ```

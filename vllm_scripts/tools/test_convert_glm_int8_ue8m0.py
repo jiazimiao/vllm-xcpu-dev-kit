@@ -236,8 +236,8 @@ def test_convert_fp8_and_bf16_equivalence(tmp_path: Path):
 
 
 def test_glm52_real_index_classification():
-    real_idx_path = Path(
-        "/root/.cache/modelscope/hub/models/ZhipuAI/GLM-5.2-FP8/model.safetensors.index.json"
+    real_idx_path = Path.home() / (
+        ".cache/modelscope/hub/models/ZhipuAI/GLM-5.2-FP8/model.safetensors.index.json"
     )
     if not real_idx_path.exists():
         pytest.skip("GLM-5.2-FP8 index not present locally")

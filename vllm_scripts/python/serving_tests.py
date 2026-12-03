@@ -5,7 +5,7 @@ import shlex
 import sys
 import time
 
-from preset_config.base import ROOT
+from paths import PYTHON_DIR, ROOT
 from serving_http import chat_completion
 
 PYTHON = sys.executable
@@ -33,7 +33,7 @@ def run_test(run, env, mode, *, timeout=None, max_tokens=16, temperature=0.7,
     benchmark = {"bench", "spec_decode", "speed_bench", "multi_turn_bench", "coverage"}
     cwd = ROOT
     if mode in benchmark:
-        command = [PYTHON, str(ROOT / "benchmarks.py"), mode]
+        command = [PYTHON, str(PYTHON_DIR / "benchmarks.py"), mode]
         log = "bench.log"
     else:
         command = [PYTHON, str(test_dir / scripts[mode])]

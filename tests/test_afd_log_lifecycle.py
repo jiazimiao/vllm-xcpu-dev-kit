@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1] / "vllm_scripts"
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "python"))
 
 from run_lifecycle import Run
 from serving import model_load_args
@@ -75,7 +75,7 @@ def test_mp_template_preserves_failure_and_routes_log(tmp_path, external_log_dir
     env.update(PATH=f"{tmp_path}{os.pathsep}{env['PATH']}", VLLM_SCRIPTS_CONFIG_RESOLVED="1")
     log_dir = tmp_path / ("isolated run" if external_log_dir else "logs")
     env["VLLM_RUN_LOG_DIR"] = str(log_dir)
-    result = subprocess.run([sys.executable, str(ROOT / "serving.py"), "mp"], env=env, capture_output=True)
+    result = subprocess.run([sys.executable, str(ROOT / "python/serving.py"), "mp"], env=env, capture_output=True)
     assert result.returncode == 23, result.stderr
     assert (log_dir / "vllm_serve_log.txt").read_text() == "injected serve failure\n"
 

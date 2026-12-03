@@ -34,6 +34,9 @@ int main(int argc, char** argv) {
     } else if (world_rank == 1) {
         int recv_num = 0;
         MPI_Recv(&recv_num, 1, MPI_INT, 0, 0, MPI_COMM_WORLD, MPI_STATUS_IGNORE);
+        if (recv_num != 100) {
+            MPI_Abort(MPI_COMM_WORLD, 1);
+        }
         std::cout << "进程 1: 已收到来自进程 0 的数字 " << recv_num << std::endl;
     }
 
@@ -47,6 +50,9 @@ int main(int argc, char** argv) {
 
     if (world_rank == 0) {
         int expected = (world_size * (world_size - 1)) / 2;
+        if (global_sum != expected) {
+            MPI_Abort(MPI_COMM_WORLD, 1);
+        }
         std::cout << "--- 验证 ---" << std::endl;
         std::cout << "所有进程 Rank 求和结果: " << global_sum 
                   << " (预期: " << expected << ")" << std::endl;

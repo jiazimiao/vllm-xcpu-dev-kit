@@ -157,10 +157,10 @@ cd vllm_scripts
 rm -rf vllm_cache torch_compile_cache_opt
 
 # 单请求端到端验证
-python3 run_vllm_test.py --preset mpi/moe/GLM-5.2-INT8_dp2_tp4_ep8_compile_fp8_kvcache_alltoallv_v5 --set USER_VLLM_DATA_PARALLEL_SIZE=16
+python3 python/run_vllm_test.py --preset mpi/moe/GLM-5.2-INT8_dp2_tp4_ep8_compile_fp8_kvcache_alltoallv_v5 --set USER_VLLM_DATA_PARALLEL_SIZE=16
 
 # 并发多请求验证
-python3 run_vllm_test.py --preset mpi/moe/GLM-5.2-INT8_dp2_tp4_ep8_compile_fp8_kvcache_alltoallv_v5 --set USER_VLLM_DATA_PARALLEL_SIZE=16 --multi-test
+python3 python/run_vllm_test.py --preset mpi/moe/GLM-5.2-INT8_dp2_tp4_ep8_compile_fp8_kvcache_alltoallv_v5 --set USER_VLLM_DATA_PARALLEL_SIZE=16 --multi-test
 ```
 
 > 若先排查功能/精度问题，可临时在 Preset 中设置 `export USER_VLLM_EAGER_OR_NOT="--enforce-eager"` 走 Eager 模式验证，通过后再切回 `""` 走 Compile 模式。
@@ -259,7 +259,7 @@ cd vllm_scripts
 rm -rf vllm_cache torch_compile_cache_opt
 
 export USER_VLLM_KV_CACHE_DTYPE=int8   # 或显式写为 int8_ds_mla
-python3 run_vllm_test.py --preset mpi/moe/GLM-5.2-INT8_dp2_tp4_ep8_compile_fp8_kvcache_alltoallv_v5 --set USER_VLLM_DATA_PARALLEL_SIZE=16
+python3 python/run_vllm_test.py --preset mpi/moe/GLM-5.2-INT8_dp2_tp4_ep8_compile_fp8_kvcache_alltoallv_v5 --set USER_VLLM_DATA_PARALLEL_SIZE=16
 ```
 
 #### 方式 2：固化为独立 Preset

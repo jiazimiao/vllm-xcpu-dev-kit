@@ -16,12 +16,13 @@ from pathlib import Path
 
 from cli_arguments import serve_options, set_serve_options
 from config import load_config, preset_name
+from paths import PYTHON_DIR, ROOT
 from pd import plan_pd, transfer_occurred
 from preset_config import NAMED_PRESETS
 from run_lifecycle import Run, RunInterrupted, ServiceExited, interrupted
 from serving_http import api_json
 from serving_tests import run_test
-from serving import PYTHON, ROOT, reserve_ports, serve_command, topology
+from serving import PYTHON, reserve_ports, serve_command, topology
 
 TEST_MODES = {
     "no-test": "none",
@@ -149,7 +150,7 @@ def commands(env, launcher, roles, size, cwd=ROOT):
         return [serve_command(env, "mp")], []
     _, expert, engram = roles
     rank_role = "mpmd" if expert or engram else "rank"
-    worker = [PYTHON, str(ROOT / "serving.py"), rank_role]
+    worker = [PYTHON, str(PYTHON_DIR / "serving.py"), rank_role]
     template = env.get("VLLM_MPI_WORKER_TEMPLATE")
     if template and Path(template).name not in {
         "serve_afd_mp_rpc_all_mpi_template.sh", "serve_engram_mp_rpc_all_mpi_template.sh",
@@ -160,7 +161,7 @@ def commands(env, launcher, roles, size, cwd=ROOT):
         worker = [PYTHON, str(Path(template).resolve())]
     args, hosts = mpi_options(env)
     return [
-        [PYTHON, str(ROOT / "serving.py"), "head"],
+        [PYTHON, str(PYTHON_DIR / "serving.py"), "head"],
         ["mpirun", *args, "--wdir", str(cwd), "-np", str(size), *worker],
     ], hosts
 

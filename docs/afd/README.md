@@ -14,8 +14,8 @@ AFD 将 routed experts 放到独立 F ranks：A 保留调度、Attention/GDN、K
 
 ```bash
 cd vllm_scripts
-python3 run_vllm_test.py --preset mpi/moe/GLM-5.2-MXFP4_dp1_tp1_af_ep2_eager_fp8_kvcache_alltoallv_v8 --multi-test
-python3 run_vllm_test.py --preset mpi/moe/dflash/GLM-5.2-MXFP4_dp1_tp1_af_ep2_eager_fp8_kvcache_alltoallv_v8_dflash2_5 --multi-test
+python3 python/run_vllm_test.py --preset mpi/moe/GLM-5.2-MXFP4_dp1_tp1_af_ep2_eager_fp8_kvcache_alltoallv_v8 --multi-test
+python3 python/run_vllm_test.py --preset mpi/moe/dflash/GLM-5.2-MXFP4_dp1_tp1_af_ep2_eager_fp8_kvcache_alltoallv_v8_dflash2_5 --multi-test
 # FP8 / compile 版本同名替换 MXFP4→FP8、eager→compile
 ```
 
@@ -58,7 +58,7 @@ export QWEN3_30B_A3B_MXFP4_MODEL_PATH=/path/to/Qwen3-30B-A3B-MXFP4A16
 export VLLM_MPI_HOSTFILE="$PWD/vllm_scripts/mpi_tools/afd_tp2_ep2.hostfile"
 export USER_VLLM_DATA_PARALLEL_RPC_IP=172.30.3.12
 export VLLM_TEST_LOG_DIR="$PWD/vllm_scripts/logs/my_afd_run"
-python3 vllm_scripts/e2e/run_afd_crossnode_matrix.py
+python3 vllm_scripts/python/e2e/run_afd_crossnode_matrix.py
 ```
 
 hostfile、RPC IP 按部署修改；所有节点需访问相同源码、venv、checkpoint 路径并支持免交互 SSH。示例 node02–05 是同一物理宿主的网络 namespace，不能代替物理多机/NPU 验收。Open MPI 4.1.6 + UCX 1.16.0 TCP 的 `MPI_Finalize` 有间歇退出错误，详见 B08。
