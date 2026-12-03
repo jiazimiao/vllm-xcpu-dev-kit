@@ -1,0 +1,174 @@
+{
+  "op_name": "fused_ep_moe_v6_IntelAmxFp8MoeGroupedGemm",
+  "param_hash": "4673ef28e88d091a20b1bd3e367cd443",
+  "first_tensor_shape": "103x2048",
+  "tensors": {
+    "output": {
+      "dtype": "bfloat16",
+      "device": "mcpu:0",
+      "shape": [
+        103,
+        2048
+      ],
+      "stride": [
+        2048,
+        1
+      ],
+      "contiguous": true
+    },
+    "hidden_states": {
+      "dtype": "bfloat16",
+      "device": "mcpu:0",
+      "shape": [
+        103,
+        2048
+      ],
+      "stride": [
+        2048,
+        1
+      ],
+      "contiguous": true
+    },
+    "topk_ids": {
+      "dtype": "int32",
+      "device": "mcpu:0",
+      "shape": [
+        103,
+        8
+      ],
+      "stride": [
+        8,
+        1
+      ],
+      "contiguous": true
+    },
+    "topk_weights": {
+      "dtype": "float32",
+      "device": "mcpu:0",
+      "shape": [
+        103,
+        8
+      ],
+      "stride": [
+        8,
+        1
+      ],
+      "contiguous": true
+    },
+    "packed_w1": {
+      "dtype": "float8_e4m3fn",
+      "device": "mcpu:0",
+      "shape": [
+        64,
+        1024,
+        2048
+      ],
+      "stride": [
+        2097152,
+        2048,
+        1
+      ],
+      "contiguous": true
+    },
+    "packed_w2": {
+      "dtype": "float8_e4m3fn",
+      "device": "mcpu:0",
+      "shape": [
+        64,
+        2048,
+        512
+      ],
+      "stride": [
+        1048576,
+        512,
+        1
+      ],
+      "contiguous": true
+    },
+    "w1_scale": {
+      "dtype": "float32",
+      "device": "mcpu:0",
+      "shape": [
+        64,
+        8,
+        16
+      ],
+      "stride": [
+        128,
+        16,
+        1
+      ],
+      "contiguous": true
+    },
+    "w2_scale": {
+      "dtype": "float32",
+      "device": "mcpu:0",
+      "shape": [
+        64,
+        16,
+        4
+      ],
+      "stride": [
+        64,
+        4,
+        1
+      ],
+      "contiguous": true
+    },
+    "w1_bias": null,
+    "w2_bias": null,
+    "expert_map": {
+      "dtype": "int32",
+      "device": "mcpu:0",
+      "shape": [
+        256
+      ],
+      "stride": [
+        1
+      ],
+      "contiguous": true
+    },
+    "comm_metadata": {
+      "dtype": "int64",
+      "device": "cpu",
+      "shape": [
+        6
+      ],
+      "stride": [
+        1
+      ],
+      "contiguous": true
+    },
+    "comm_ptr_wrapper": {
+      "dtype": "int64",
+      "device": "cpu",
+      "shape": [
+        1
+      ],
+      "stride": [
+        1
+      ],
+      "contiguous": true
+    },
+    "workspace": {
+      "dtype": "uint8",
+      "device": "mcpu:0",
+      "shape": [
+        42275392
+      ],
+      "stride": [
+        1
+      ],
+      "contiguous": true
+    }
+  },
+  "scalars": {
+    "scale_block_n": 128,
+    "scale_block_k": 128,
+    "global_num_experts": 256,
+    "max_num_tokens": 128,
+    "max_recv_tokens_per_rank": 1024,
+    "swiglu_limit": 0.0
+  },
+  "rank": 0
+}

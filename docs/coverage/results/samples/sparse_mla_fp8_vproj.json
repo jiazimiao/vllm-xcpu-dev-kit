@@ -1,0 +1,177 @@
+{
+  "op_name": "sparse_mla_fp8_vproj",
+  "param_hash": "891c28ff1b5c8465e257f360706adae3",
+  "first_tensor_shape": "10x64x256",
+  "tensors": {
+    "out": {
+      "dtype": "bfloat16",
+      "device": "mcpu:0",
+      "shape": [
+        10,
+        64,
+        256
+      ],
+      "stride": [
+        16384,
+        256,
+        1
+      ],
+      "contiguous": true
+    },
+    "latent": {
+      "dtype": "bfloat16",
+      "device": "mcpu:0",
+      "shape": [
+        10,
+        64,
+        512
+      ],
+      "stride": [
+        32768,
+        512,
+        1
+      ],
+      "contiguous": true
+    },
+    "q": {
+      "dtype": "bfloat16",
+      "device": "mcpu:0",
+      "shape": [
+        10,
+        64,
+        576
+      ],
+      "stride": [
+        36864,
+        576,
+        1
+      ],
+      "contiguous": true
+    },
+    "cache": {
+      "dtype": "uint8",
+      "device": "mcpu:0",
+      "shape": [
+        1866,
+        64,
+        656
+      ],
+      "stride": [
+        41984,
+        656,
+        1
+      ],
+      "contiguous": true
+    },
+    "indices": {
+      "dtype": "int32",
+      "device": "mcpu:0",
+      "shape": [
+        10,
+        2048
+      ],
+      "stride": [
+        2048,
+        1
+      ],
+      "contiguous": true
+    },
+    "table": {
+      "dtype": "int32",
+      "device": "mcpu:0",
+      "shape": [
+        2,
+        32
+      ],
+      "stride": [
+        32,
+        1
+      ],
+      "contiguous": true
+    },
+    "starts": {
+      "dtype": "int32",
+      "device": "mcpu:0",
+      "shape": [
+        3
+      ],
+      "stride": [
+        1
+      ],
+      "contiguous": true
+    },
+    "lens": {
+      "dtype": "int32",
+      "device": "mcpu:0",
+      "shape": [
+        2
+      ],
+      "stride": [
+        1
+      ],
+      "contiguous": true
+    },
+    "tasks": {
+      "dtype": "int32",
+      "device": "mcpu:0",
+      "shape": [
+        2048,
+        8
+      ],
+      "stride": [
+        8,
+        1
+      ],
+      "contiguous": true
+    },
+    "header_cpu": {
+      "dtype": "int32",
+      "device": "cpu",
+      "shape": [
+        16
+      ],
+      "stride": [
+        1
+      ],
+      "contiguous": true
+    },
+    "partials": {
+      "dtype": "float32",
+      "device": "mcpu:0",
+      "shape": [
+        4096,
+        514
+      ],
+      "stride": [
+        514,
+        1
+      ],
+      "contiguous": true
+    },
+    "w_uv": {
+      "dtype": "bfloat16",
+      "device": "mcpu:0",
+      "shape": [
+        64,
+        512,
+        256
+      ],
+      "stride": [
+        131072,
+        256,
+        1
+      ],
+      "contiguous": true
+    }
+  },
+  "scalars": {
+    "max_query_len": 16,
+    "max_seq_len": 16,
+    "scale": 0.0625,
+    "window": 0,
+    "causal": true,
+    "bn": 128,
+    "quant_mode": 0
+  },
+  "rank": 0
+}

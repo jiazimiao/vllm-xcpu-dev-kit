@@ -1,0 +1,48 @@
+{
+  "op_name": "rms_norm",
+  "param_hash": "d00a9fb81f60bcdf352658bf123a5e48",
+  "first_tensor_shape": "11x1024",
+  "tensors": {
+    "out": {
+      "dtype": "bfloat16",
+      "device": "mcpu:0",
+      "shape": [
+        11,
+        1024
+      ],
+      "stride": [
+        1024,
+        1
+      ],
+      "contiguous": true
+    },
+    "input": {
+      "dtype": "bfloat16",
+      "device": "mcpu:0",
+      "shape": [
+        11,
+        1024
+      ],
+      "stride": [
+        1024,
+        1
+      ],
+      "contiguous": true
+    },
+    "weight": {
+      "dtype": "bfloat16",
+      "device": "mcpu:0",
+      "shape": [
+        1024
+      ],
+      "stride": [
+        1
+      ],
+      "contiguous": true
+    }
+  },
+  "scalars": {
+    "epsilon": 1e-06
+  },
+  "rank": 0
+}
