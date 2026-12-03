@@ -271,7 +271,10 @@ def main(argv=None):
     env.update(VLLM_RUN_LOG_DIR=str(run.path), VLLM_SCRIPTS_CONFIG_RESOLVED="1",
                VLLM_LOGGING_LEVEL=env["USER_VLLM_LOGGING_LEVEL"])
     if args.mode == "coverage":
-        env.update(TORCH_XCPU_DUMP_SHAPES="1", TORCH_XCPU_DUMP_SHAPES_OUTPUT_DIR=f"./dump_shape/{Path(tag).name}")
+        env["TORCH_XCPU_DUMP_SHAPES"] = "1"
+        env["TORCH_XCPU_DUMP_SHAPES_OUTPUT_DIR"] = (
+            env.get("TORCH_XCPU_DUMP_SHAPES_OUTPUT_DIR") or f"./dump_shape/{Path(tag).name}"
+        )
     if "--language-model-only" in serve_options(env) and env.get("VLLM_XCPU_DISABLE_TORCHVISION", "").lower() in {"1", "true", "yes", "on"}:
         env["PYTHONPATH"] = os.pathsep.join(filter(None, [str(ROOT / "python_patches"), env.get("PYTHONPATH")]))
     hosts = []

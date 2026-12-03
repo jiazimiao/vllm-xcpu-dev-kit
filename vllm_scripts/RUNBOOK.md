@@ -31,6 +31,16 @@ python3 run_vllm_test.py --preset mpi/moe/Qwen3-30B-A3B_dp2_tp2_ep_eager_alltoal
 python3 run_vllm_test.py --pd --multi-test --preset mpi/moe/Qwen3-30B-A3B_dp2_tp2_ep_eager_alltoallv_v2
 ```
 
+## 采集算子输入 JSON
+
+```bash
+python3 run_vllm_test.py --coverage --preset serial/Qwen3.5-0.8B_dp1_tp1_eager \
+  --model /path/to/Qwen3.5-0.8B \
+  --set TORCH_XCPU_DUMP_SHAPES_OUTPUT_DIR="$PWD/dump_shape/qwen35-eager"
+```
+
+每次使用新目录可以分别保留各次采集结果。省略目录设置时，产物写入 `dump_shape/<preset 文件名>/`。
+
 ## 端口与就绪判定
 
 非 P/D 启动时，所需端口若已被占用，启动器会退出。指定 `--auto-port` 或设置
