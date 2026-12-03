@@ -34,6 +34,11 @@ def run_test(run, env, mode, *, timeout=None, max_tokens=16, temperature=0.7,
     cwd = ROOT
     if mode in benchmark:
         command = [PYTHON, str(PYTHON_DIR / "benchmarks.py"), mode]
+        if mode == "coverage" and (workload := env.get("RUN_VLLM_COVERAGE_WORKLOAD")):
+            command = [
+                PYTHON, str(PYTHON_DIR / "coverage_matrix.py"), "request",
+                "--port", str(env["USER_VLLM_PORT"]), "--workload", workload,
+            ]
         log = "bench.log"
     else:
         command = [PYTHON, str(test_dir / scripts[mode])]

@@ -97,10 +97,12 @@ def port_free(port):
         return probe.connect_ex(("127.0.0.1", port)) != 0
 
 
-def assign_ports(env, mpi_size, auto):
+def assign_ports(env, mpi_size, auto, *, coverage_workload=False):
     counts = {"api": 1}
+    if mpi_size or coverage_workload:
+        counts["dp_rpc"] = 1
     if mpi_size:
-        counts.update(dp_rpc=1, mp_rpc_ready=mpi_size + 4)
+        counts["mp_rpc_ready"] = mpi_size + 4
         if env.get("VLLM_USE_MPI_COORD") == "1":
             counts["mpi_coord"] = 1
     taken = set()
@@ -271,8 +273,12 @@ def main(argv=None):
     print(f"Run logs: {run.path}", flush=True)
     env.update(VLLM_RUN_LOG_DIR=str(run.path), VLLM_SCRIPTS_CONFIG_RESOLVED="1",
                VLLM_LOGGING_LEVEL=env["USER_VLLM_LOGGING_LEVEL"])
+    coverage_workload = args.mode == "coverage" and bool(env.get("RUN_VLLM_COVERAGE_WORKLOAD"))
     if args.mode == "coverage":
-        env.update(TORCH_XCPU_DUMP_SHAPES="1", TORCH_XCPU_DUMP_SHAPES_OUTPUT_DIR=f"./dump_shape/{Path(tag).name}")
+        env["TORCH_XCPU_DUMP_SHAPES"] = "1"
+        env["TORCH_XCPU_DUMP_SHAPES_OUTPUT_DIR"] = (
+            env.get("TORCH_XCPU_DUMP_SHAPES_OUTPUT_DIR") or f"./dump_shape/{Path(tag).name}"
+        )
     if "--language-model-only" in serve_options(env) and env.get("VLLM_XCPU_DISABLE_TORCHVISION", "").lower() in {"1", "true", "yes", "on"}:
         env["PYTHONPATH"] = os.pathsep.join(filter(None, [str(ROOT / "python_patches"), env.get("PYTHONPATH")]))
     hosts = []
@@ -306,10 +312,17 @@ def main(argv=None):
             if args.mode == "multi":
                 env["VLLM_PD_MULTI_INCLUDE_LONG"] = "1"
         else:
-            assign_ports(env, mpi_size, auto_port)
+            assign_ports(env, mpi_size, auto_port, coverage_workload=coverage_workload)
+            if coverage_workload and not mpi_size:
+                set_serve_options(env, [
+                    *serve_options(env), "--data-parallel-rpc-port",
+                    str(env["USER_VLLM_DATA_PARALLEL_RPC_PORT"]),
+                ])
             if mpi_size and (roles[1] or roles[2]):
                 role = "afd" if roles[1] else "engram"
                 env["VLLM_AF_RUN_ID"] = f"{role}_{run.stamp}_{os.getpid()}_{uuid.uuid4().hex[:8]}"
+            elif mpi_size and coverage_workload:
+                env["VLLM_AF_RUN_ID"] = f"coverage_{run.stamp}_{os.getpid()}_{uuid.uuid4().hex[:8]}"
             argv_list, hosts = commands(env, launcher, roles, mpi_size)
             for index, command in enumerate(argv_list):
                 log = ("vllm_serve_log.txt" if launcher == "mp" else

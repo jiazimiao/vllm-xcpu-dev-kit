@@ -1,4 +1,4 @@
-"""Signal only processes carrying this launcher's unique AFD run ID."""
+"""Signal only processes carrying this launcher's unique run ID."""
 import os
 from pathlib import Path
 import re
@@ -7,7 +7,7 @@ import sys
 import time
 
 run_id, signal_name = sys.argv[1:]
-if not re.fullmatch(r"(afd|engram)_[0-9_]+", run_id):
+if not re.fullmatch(r"(?:afd|engram)_[0-9_]+|coverage_[0-9]{8}_[0-9]{6}_[0-9]+_[0-9a-f]{8}", run_id):
     raise SystemExit("Invalid MPMD run ID")
 sig = {"TERM": signal.SIGTERM, "KILL": signal.SIGKILL, "CHECK": None}[signal_name]
 marker = f"VLLM_AF_RUN_ID={run_id}".encode()
