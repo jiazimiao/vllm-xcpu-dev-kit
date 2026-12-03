@@ -2,7 +2,7 @@
 
 这是一个定制版的 vllm 开发套件。包含几个独立的 git 开发仓库
 
-包括 
+包括
 
 - vllm (vllm 推理引擎本体)
 - torch_mcpu (torch mcpu backend using privateuse1)。编译方式 cd torch_mcpu && ./build.sh
@@ -75,3 +75,10 @@ cd torch_mpi_ext && rm build -rf && ./build.sh
 # 注意事项
 
 - 不要为非预期的情况进行过度防护和保护，本项目在 vLLM 的合理假设下运行，且遇到非预期情况可以直接报错退出。
+
+## Git 与 PR
+
+- 使用 `scripts/gitops.py` 管理 worktree、PR 和独立仓库；每个涉及的仓库各用一个分支、worktree 和 PR，跨仓库 PR 说明依赖，未经人工审核不得合并。
+- PR 描述覆盖全部变更；修改后执行对应模块要求的检查。
+- **如非明确同意，请勿修改主仓库，请总是在 worktree 开发**
+- **请勿自己使用 git worktree 等 DIY 操作，总是使用 gitops.py**
